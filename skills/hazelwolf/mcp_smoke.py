@@ -26,7 +26,7 @@ from mcp.client.stdio import stdio_client
 # Claude Code gives a stdio server 30 s to connect (MCP_TIMEOUT); slower starts show as "Failed to connect".
 CONNECT_BUDGET_S = 30.0
 TIMEOUT_S = 120.0
-HEALTH_TOOLS = ("check_health", "health", "list_destinations")
+HEALTH_TOOLS = ("check_health", "health", "status", "list_destinations")
 
 
 def tools_with_mcp(root: Path) -> list[tuple[str, Path]]:
@@ -65,10 +65,30 @@ async def _check(params: StdioServerParameters, errlog) -> dict:
     return {"connect_s": round(connect_s, 1), "tools": tools, "health": health}
 
 
+def health_problem(h: dict | None) -> str | None:
+    """Why a health result means the server cannot do its job, or None when it can."""
+    if h is None:
+        return f"no health tool (expected one of {', '.join(HEALTH_TOOLS)})"
+    if h["error"]:
+        return "health call failed"
+    try:
+        result = json.loads(h["result"])
+    except ValueError:
+        return None
+    # Wrappers over another server (VoiceStudio) answer even when that server is down; it is reported here.
+    if isinstance(result, dict) and result.get("backend_ready") is False:
+        return "backend not reachable"
+    return None
+
+
 async def main() -> int:
     root = Path(sys.argv[1]).resolve()
     only = set(sys.argv[2:])
-    targets = [(n, d) for n, d in tools_with_mcp(root) if not only or n in only]
+    found = tools_with_mcp(root)
+    if unknown := sorted(only - {n for n, _ in found}):
+        print(f"Unknown MCP server(s): {', '.join(unknown)}; choose from {', '.join(n for n, _ in found)}")
+        return 2
+    targets = [(n, d) for n, d in found if not only or n in only]
     failed = 0
     for name, tool_dir in targets:
         print(f"== {name}  ({tool_dir.relative_to(root)})", flush=True)
@@ -83,9 +103,10 @@ async def main() -> int:
             continue
         slow = r["connect_s"] > CONNECT_BUDGET_S
         h = r["health"]
-        bad = slow or (h is not None and h["error"])
+        problem = health_problem(h)
+        bad = slow or problem is not None
         failed += bad
-        note = "  (over the 30 s budget)" if slow else ""
+        note = "  (over the 30 s budget)" if slow else f"  ({problem})" if problem else ""
         print(f"   {'FAIL' if bad else 'ok  '}  connected in {r['connect_s']} s{note}")
         print(f"   tools: {', '.join(r['tools'])}")
         if h:

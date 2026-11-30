@@ -9,7 +9,7 @@ import time
 from pathlib import Path
 
 from . import config
-from .models import ModelSpec, weights_ready
+from .models import FROM_ENV, ModelSpec, _bits, weights_ready
 
 log = logging.getLogger("imgeval")
 
@@ -50,13 +50,15 @@ def save_quantized(spec: ModelSpec, source: str, bits: int | None, path: Path) -
     partial.rename(path)
 
 
-def ensure_weights(spec: ModelSpec, keep_download: bool | None = None) -> Path:
+def ensure_weights(spec: ModelSpec, keep_download: bool | None = None, bits: int | None = FROM_ENV) -> Path:
+    """Return a ready copy at `bits` (default: IMGEVAL_QUANTIZE), downloading and quantizing one if needed."""
     from filelock import FileLock
 
-    path = spec.weight_path()
+    bits = _bits(bits)
+    path = spec.weight_path(bits)
     if weights_ready(path):
         return path
-    path = spec.local_path()
+    path = spec.local_path(bits)
     keep = config.KEEP_DOWNLOAD if keep_download is None else keep_download
     with FileLock(str(config.MODELS_DIR / f".{spec.key}.lock")):
         if weights_ready(path):
@@ -64,7 +66,7 @@ def ensure_weights(spec: ModelSpec, keep_download: bool | None = None) -> Path:
         log.warning("%s: downloading %s (~%.0f GB) and saving %s", spec.key, spec.repo, spec.download_gb, path.name)
         t0 = time.perf_counter()
         source = download(spec)
-        save_quantized(spec, source, config.QUANTIZE, path)
+        save_quantized(spec, source, bits, path)
         if not keep:
             remove_download(spec)
         log.warning("%s: ready in %.0fs", spec.key, time.perf_counter() - t0)

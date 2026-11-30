@@ -22,12 +22,12 @@ from .models import MODELS, ModelSpec
 log = logging.getLogger("imgeval")
 
 
-def _load_model(spec: ModelSpec):
+def _load_model(spec: ModelSpec, bits: int | None):
     import mlx.core as mx
 
     from . import prepare
 
-    path = prepare.ensure_weights(spec)
+    path = prepare.ensure_weights(spec, bits=bits)
     if config.MLX_CACHE_LIMIT_GB > 0:
         mx.set_cache_limit(int(config.MLX_CACHE_LIMIT_GB * 1024**3))
     # Timed here, after any first-use download, so load_s is the load alone.
@@ -63,6 +63,10 @@ def image_path(run_dir: Path, key: str, prompt_id: str, seed: int) -> Path:
 def run_model(spec: ModelSpec, run_dir: Path) -> dict | None:
     """Fill in the missing images for one model and write its timing + memory summary. Returns the summary."""
     settings = json.loads((run_dir / "run.json").read_text())
+    # The run's bit width, not today's IMGEVAL_QUANTIZE, so a resumed run never mixes weight settings.
+    bits = settings["quantize"]
+    if bits != config.QUANTIZE:
+        log.warning("%s: run uses quantize=%s; ignoring IMGEVAL_QUANTIZE=%s", spec.key, bits, config.QUANTIZE)
     wanted = set(settings["prompt_ids"])
     todo = [
         (p, s)
@@ -77,7 +81,7 @@ def run_model(spec: ModelSpec, run_dir: Path) -> dict | None:
 
     (run_dir / "images" / spec.key).mkdir(parents=True, exist_ok=True)
     (run_dir / "results").mkdir(exist_ok=True)
-    model, path, load_s = _load_model(spec)
+    model, path, load_s = _load_model(spec, bits)
     log.warning("%s: loaded in %.0fs, %d images to make", spec.key, load_s, len(todo))
 
     with open(run_dir / "results" / f"{spec.key}.jsonl", "a", encoding="utf-8") as results:
@@ -107,7 +111,7 @@ def run_model(spec: ModelSpec, run_dir: Path) -> dict | None:
         "repo": spec.repo,
         "revision": spec.revision,
         "steps": spec.steps,
-        "quantize": config.QUANTIZE,
+        "quantize": bits,
         "weights": str(path),
         "load_s": load_s,
         "peak_gb": _peak_gb(),

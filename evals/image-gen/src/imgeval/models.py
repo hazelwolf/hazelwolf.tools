@@ -12,8 +12,16 @@ from __future__ import annotations
 import importlib
 from dataclasses import dataclass, field
 from pathlib import Path
+from typing import Any
 
 from . import config
+
+# Default for `bits` arguments: use IMGEVAL_QUANTIZE. A sentinel, because None already means bf16.
+FROM_ENV: Any = object()
+
+
+def _bits(bits: int | None) -> int | None:
+    return config.QUANTIZE if bits is FROM_ENV else bits
 
 
 @dataclass(frozen=True)
@@ -35,13 +43,12 @@ class ModelSpec:
     def _tag(self, bits: int | None) -> str:
         return f"q{bits}" if bits else "bf16"
 
-    def local_path(self, bits: int | None = None) -> Path:
-        bits = config.QUANTIZE if bits is None else bits
-        return config.MODELS_DIR / f"{self.key}-{self._tag(bits)}"
+    def local_path(self, bits: int | None = FROM_ENV) -> Path:
+        return config.MODELS_DIR / f"{self.key}-{self._tag(_bits(bits))}"
 
-    def weight_path(self, bits: int | None = None) -> Path:
+    def weight_path(self, bits: int | None = FROM_ENV) -> Path:
         """The first ready copy (a reused one wins), else where prepare will save one."""
-        bits = config.QUANTIZE if bits is None else bits
+        bits = _bits(bits)
         for folder, name in self.reuse:
             p = folder / name.format(tag=self._tag(bits))
             if weights_ready(p):

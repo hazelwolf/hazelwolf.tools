@@ -30,8 +30,9 @@ class FakeModel:
 def env(monkeypatch, tmp_path):
     calls: dict[str, list] = {}
 
-    def fake_load(spec):
+    def fake_load(spec, bits):
         calls.setdefault(spec.key, [])
+        fake_load.bits.append(bits)
         return FakeModel(calls[spec.key]), tmp_path / spec.key, 0.1
 
     def in_process(cmd):
@@ -39,6 +40,7 @@ def env(monkeypatch, tmp_path):
         worker.main(cmd[-2:])
         return 0
 
+    fake_load.bits = []
     monkeypatch.setattr(config, "OUTPUT_DIR", tmp_path)
     monkeypatch.setattr(worker, "_load_model", fake_load)
     monkeypatch.setattr(cli.subprocess, "call", in_process)
@@ -82,6 +84,25 @@ def test_resume_skips_finished_images_and_keeps_settings(env):
     assert [(c[0], c[1][:10]) for c in calls["zimage"]] == [(1001, "A red fox ")]
 
 
+def test_resume_keeps_the_runs_bit_width(env, monkeypatch):
+    calls, out = env
+    monkeypatch.setattr(config, "QUANTIZE", 8)
+    cli.main(["run", "--name", "t", "--models", "zimage", "--limit", "1", "--seeds", "1"])
+    (out / "t" / "images" / "zimage" / "photo-01-s1001.png").unlink()
+    worker._load_model.bits.clear()
+    monkeypatch.setattr(config, "QUANTIZE", 4)  # IMGEVAL_QUANTIZE changed between attempts
+    cli.main(["run", "--name", "t", "--models", "zimage"])
+    assert worker._load_model.bits == [8]
+    assert json.loads((out / "t" / "results" / "zimage.meta.json").read_text())["quantize"] == 8
+
+
+def test_bf16_paths_do_not_fall_back_to_the_env_width(monkeypatch):
+    monkeypatch.setattr(config, "QUANTIZE", 8)
+    spec = MODELS["zimage"]
+    assert spec.local_path(None).name == "zimage-bf16"
+    assert spec.local_path().name == "zimage-q8"
+
+
 def test_resume_can_add_a_model(env):
     calls, out = env
     cli.main(["run", "--name", "t", "--models", "zimage", "--limit", "1", "--seeds", "1"])
@@ -118,6 +139,14 @@ def test_tally_counts_wins_per_model_and_category(env):
     assert t["overall"] == {"zimage": 2, "boogu": 1, "tie": 1, "bad": 0}
     assert t["by_category"]["photo"]["zimage"] == 1
     assert "4 of 4 comparisons voted" in report.format_tally(t)
+
+
+def test_tally_rejects_votes_from_another_run(env):
+    _, out = env
+    cli.main(["run", "--name", "t", "--models", "zimage", "--limit", "1", "--seeds", "1"])
+    (out / "t" / "votes.json").write_text(json.dumps({"run": "older", "votes": {"photo-01|1001": "zimage"}}))
+    with pytest.raises(SystemExit, match="from run 'older'"):
+        report.tally(out / "t")
 
 
 def test_baseline_reuses_zimage_copy(monkeypatch, tmp_path):

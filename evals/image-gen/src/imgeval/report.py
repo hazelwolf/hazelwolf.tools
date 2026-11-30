@@ -103,7 +103,11 @@ def build(run_dir: Path) -> Path:
 def tally(run_dir: Path, votes_file: Path | None = None) -> dict:
     """Wins per model overall and per category, from an exported votes.json."""
     settings = _settings(run_dir)
-    votes = json.loads((votes_file or run_dir / "votes.json").read_text())["votes"]
+    exported = json.loads((votes_file or run_dir / "votes.json").read_text())
+    # Prompt ids and seeds repeat across runs, so votes from another run would match and count silently.
+    if exported.get("run") != settings["name"]:
+        raise SystemExit(f"votes.json is from run {exported.get('run')!r}, not {settings['name']!r}")
+    votes = exported["votes"]
     category = {c["id"]: c["category"] for c in comparisons(run_dir, settings)}
     keys = [*settings["models"], TIE, BAD]
     overall = dict.fromkeys(keys, 0)

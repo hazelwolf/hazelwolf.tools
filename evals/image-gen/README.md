@@ -67,8 +67,8 @@ results/<model>.meta.json  load time, peak memory, weights used
 index.html               blind review page
 ```
 
-Runs resume: re-running the same `--name` skips images that already exist and keeps the original prompts, seeds and
-size. If a model fails, the others still run, and the command exits non-zero with the failed model's name.
+Runs resume: re-running the same `--name` skips images that already exist and keeps the original prompts, seeds,
+size and bit width (a changed `IMGEVAL_QUANTIZE` is ignored with a warning). If a model fails, the others still run, and the command exits non-zero with the failed model's name.
 
 ## Review
 
@@ -84,6 +84,8 @@ uv run imgeval tally full                     # reads outputs/full/votes.json
 uv run imgeval tally full ~/Downloads/votes.json
 uv run imgeval report full                    # rebuild the page (same shuffles)
 ```
+
+`tally` refuses a votes.json exported from a different run.
 
 ## Prompt set
 
