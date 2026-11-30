@@ -1,20 +1,20 @@
 # Kanban tracker
 
 Single source of truth for work on this workspace. Update it in the same change as the work.
-Last updated: 2026-10-29.
+Last updated: 2026-11-24.
 
 **Rules:** one row per card. Change the `Status` cell and move the row to the matching section when status
 changes. Mark a card `Done` only when it is verified, not just written, then move its row to
 [archive.md](archive.md).
 Status values: `Blocked`, `To do`, `In progress`, `Done`.
-Area codes: `AC` AudioCraft, `SN` SenseNova-U1, `PL` platform/workspace, `VG` video-gen, `CW` creative-workflows.
+Area codes: `AC` AudioCraft, `IG` image-gen, `SN` SenseNova-U1, `PL` platform/workspace, `VG` video-gen, `CW` creative-workflows.
 
 ## Summary
 
 | Status | Cards |
 |---|---|
 | Blocked | 0 |
-| In progress | 1 |
+| In progress | 3 |
 | To do | 46 |
 | Done | 0 (see [archive.md](archive.md)) |
 
@@ -26,6 +26,8 @@ _(nothing)_
 
 | ID | Area | Task | Status | Notes |
 |---|---|---|---|---|
+| VG-2 | Video-gen | `video-gen/third-party/google-video`: Gemini Omni Flash (default, Gemini key) + Veo 3.1 on Vertex AI (GCP + ADC), paid | In progress | Veo 3.1 preview ids were shut down in the Gemini API on 2026-10-22. Tests (fake SDK), docs, skill, Postman written; no real (billed) call made yet; Veo prices unverified (`docs/COSTS.md`) |
+| IG-1 | Image-gen | `image-gen/third-party/nanobanana`: Nano Banana text-to-image and editing via the paid Gemini API | In progress | Tests (fake SDK), docs, skill, Postman written; no real (billed) call made yet |
 | CW-0 | Creative workflows | ComfyUI submodule, models and workflows beside `upstream`, relative `--base-directory` | In progress | Pin `e9027f2b`. Files are in place. Server starts with `run.sh` and Z-Image Turbo ran end to end (CW-6); other workflows not yet run |
 
 ## To do

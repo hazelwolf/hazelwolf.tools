@@ -1,0 +1,31 @@
+[project]
+name = "google-video-service"
+version = "0.1.0"
+description = "API + MCP wrapper for paid Google video generation: Gemini Omni Flash (Gemini API key) or Veo 3.1 on Vertex AI"
+readme = "README.md"
+requires-python = ">=3.13,<3.14"
+dependencies = [
+    "google-genai>=3.6.1,<4",
+    "fastapi>=0.115,<0.137",
+    "uvicorn[standard]>=0.30",
+    "mcp>=1.28.1,<2",
+    "python-dotenv",
+    "python-multipart",
+]
+
+[dependency-groups]
+dev = ["pytest", "httpx>=0.28.1"]
+
+[project.scripts]
+google-video-api = "google_video_service.api:main"
+google-video-mcp = "google_video_service.mcp_server:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/google_video_service"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
