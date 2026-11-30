@@ -43,7 +43,7 @@ Then from this folder:
 
 ```bash
 uv sync
-uv run pytest                 # fake SDK clients: no network, no key, nothing billed
+uv run pytest                 # fakes + real SDK on mocked HTTP: no network, no key, nothing billed
 uv run google-video-api       # http://127.0.0.1:8160/docs
 uv run google-video-mcp       # MCP over stdio
 ```
@@ -65,6 +65,7 @@ found). They are local checks and never call Google.
 | `GOOGLE_VIDEO_OUTPUT_DIR` | `outputs/` | Where MP4s are written |
 | `GOOGLE_VIDEO_TIMEOUT_S` / `GOOGLE_VIDEO_POLL_S` | `900` / `10` | Per-clip deadline / Veo poll interval |
 | `GOOGLE_VIDEO_WORKERS` / `GOOGLE_VIDEO_MAX_JOBS` | `2` / `100` | Clips rendered at once / finished jobs kept in memory |
+| `GOOGLE_VIDEO_MAX_QUEUED` | `10` | Clips waiting for a worker; further submits get 429 |
 | `GOOGLE_VIDEO_PORT` / `GOOGLE_VIDEO_MCP_PORT` | `8160` / `8161` | HTTP API / streamable-HTTP MCP ports |
 | `GOOGLE_VIDEO_API_KEY` | – | Optional bearer token for **our** HTTP API (not a Google key) |
 | `GOOGLE_VIDEO_MAX_UPLOAD_MB` | `20` | Largest input image |

@@ -32,7 +32,7 @@ Every image carries Google's invisible SynthID watermark.
 
 ```bash
 uv sync
-uv run pytest                 # fake SDK client: no network, no key, nothing billed
+uv run pytest                 # fake + real SDK on mocked HTTP: no network, no key, nothing billed
 uv run nanobanana-api         # http://127.0.0.1:8170/docs
 uv run nanobanana-mcp         # MCP over stdio
 ```

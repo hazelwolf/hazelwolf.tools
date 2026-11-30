@@ -64,6 +64,8 @@ VEO_MODELS: dict[str, dict] = {
 VEO_DURATIONS = (4, 6, 8)
 VEO_MAX_REFERENCES = 3
 VEO_DEFAULT_DURATION = 8
+# Sent when the caller omits resolution, so the clip and the bill match the estimate whatever Google's default is.
+DEFAULT_RESOLUTION = "720p"
 ALIASES = {
     "omni": "gemini-omni-1.2-flash",
     "veo": "veo-3.1-generate-001",
@@ -205,10 +207,12 @@ def plan(
             raise ServiceError(f"Omni duration_s must be {lo}-{hi} s for this request")
         if spec and resolution and resolution not in spec["resolutions"]:
             raise ServiceError(f"{m} supports resolution {spec['resolutions']}")
+        if spec and resolution is None:
+            resolution = DEFAULT_RESOLUTION
         if len(refs) > OMNI_MAX_IMAGES:
             raise ServiceError(f"Omni accepts at most {OMNI_MAX_IMAGES} reference images")
         seconds = duration_s or OMNI_DEFAULT_DURATION
-        per_s = spec["price_per_s"].get(resolution or "720p") if spec else None
+        per_s = spec["price_per_s"].get(resolution) if spec else None
         audio = True
     else:
         spec = VEO_MODELS.get(m)
@@ -223,11 +227,13 @@ def plan(
                 raise ServiceError("Veo reference-image video is 8 s only")
         if spec and resolution and resolution not in spec["resolutions"]:
             raise ServiceError(f"{m} supports resolution {spec['resolutions']}")
+        if spec and resolution is None:
+            resolution = DEFAULT_RESOLUTION
         if seed is not None and not 0 <= seed <= 2**32 - 1:
             raise ServiceError("seed must be 0-4294967295")
         seconds = duration_s or VEO_DEFAULT_DURATION
         audio = generate_audio is not False
-        per_s = spec["price_per_s"].get("audio" if audio else "silent", {}).get(resolution or "720p") if spec else None
+        per_s = spec["price_per_s"].get("audio" if audio else "silent", {}).get(resolution) if spec else None
 
     inputs = {
         "image_path": str(_input_image(image_path)) if image_path else None,
@@ -376,6 +382,14 @@ def submit(cleanup_paths: list[str] | None = None, dry_run: bool = False, **para
         "_cleanup": cleanup_paths,
     }
     with _jobs_changed:
+        # MAX_JOBS only evicts finished jobs and WORKERS only bounds running ones, so cap the paid backlog here.
+        queued = sum(1 for j in _jobs.values() if j["status"] == "queued")
+        if queued >= config.MAX_QUEUED:
+            raise ServiceError(
+                f"{queued} clips already queued (GOOGLE_VIDEO_MAX_QUEUED={config.MAX_QUEUED}); "
+                "wait for some to finish before submitting more",
+                status=429,
+            )
         _jobs[job_id] = job
         while len(_jobs) > config.MAX_JOBS:
             oldest = next(iter(_jobs))

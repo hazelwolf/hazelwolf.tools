@@ -313,6 +313,29 @@ def test_queued_job_and_wait_timeout(http, fakes):
     assert [j["job_id"] for j in http.get("/jobs").json()] == [job["job_id"]]
 
 
+def test_default_resolution_is_sent(http, fakes):
+    job = _run(http, {"prompt": "x", "duration_s": 4})
+    assert job["result"]["estimated_cost_usd"] == round(0.0695 * 4, 2)
+    assert fakes.omni.calls[0]["response_format"]["resolution"] == "720p"
+
+
+def test_full_queue_rejects_before_creating_a_job(http, fakes, monkeypatch):
+    monkeypatch.setattr(config, "WORKERS", 1)
+    monkeypatch.setattr(config, "MAX_QUEUED", 2)
+    monkeypatch.setattr(core, "_pool", None)
+    fakes.omni.gate.clear()
+    first = http.post("/generate", json={"prompt": "running"}).json()["job_id"]
+    for _ in range(50):  # wait until the single worker has picked it up
+        if core.get_job(first)["status"] == "running":
+            break
+        threading.Event().wait(0.02)
+    assert [http.post("/generate", json={"prompt": "q"}).status_code for _ in range(3)] == [202, 202, 429]
+    assert len(core.list_jobs()) == 3
+    assert http.post("/generate", json={"prompt": "q", "dry_run": True}).json()["dry_run"] is True  # free, not capped
+    fakes.omni.gate.set()
+    assert all(core.get_job(j["job_id"], wait_s=5)["status"] == "done" for j in core.list_jobs())
+
+
 def test_unknown_job_404(http):
     assert http.get("/jobs/nope").status_code == 404
 

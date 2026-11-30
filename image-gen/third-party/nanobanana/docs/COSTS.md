@@ -24,7 +24,7 @@ returned as HTTP 429 (MCP: an error) with Google's message.
 
 ## Cheapest way to test
 
-1. `uv run pytest`: fake SDK client, free.
+1. `uv run pytest`: fake SDK client, plus the real SDK against mocked HTTP (`tests/test_sdk.py`), free.
 2. `dry_run: true`: validates the request and returns the estimate, nothing is sent to Google, free.
 3. One real 1K image on `gemini-nano-banana-2.1` or `lite` (about $0.03).
 

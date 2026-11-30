@@ -73,7 +73,8 @@ def test_text_to_image_writes_file(http, fake):
     assert (body["mode"], body["text"], body["usage"]) == ("text-to-image", "Here you go", {"total_tokens": 1300})
     call = fake.calls[0]
     assert call["model"] == "gemini-nano-banana-2.1" and call["input"] == "a lighthouse at dusk"
-    assert call["response_format"] == {"type": "image", "aspect_ratio": "16:9"}
+    # The priced default size is sent, so Google cannot render (and bill) a different one.
+    assert call["response_format"] == {"type": "image", "aspect_ratio": "16:9", "image_size": "1K"}
     assert http.get("/files/lh.png").content == PNG
 
 
@@ -133,6 +134,7 @@ def test_unknown_gemini_model_passes_through(http, fake):
     r = http.post("/generate", json={"prompt": "x", "model": "gemini-9-image", "aspect_ratio": "7:3"})
     assert r.status_code == 200 and r.json()["estimated_cost_usd"] is None
     assert fake.calls[0]["model"] == "gemini-9-image"
+    assert "image_size" not in fake.calls[0]["response_format"]  # sizes unknown: Google's default
 
 
 @pytest.mark.parametrize(("vendor_status", "status"), [(429, 429), (403, 403), (500, 502), (None, 502)])

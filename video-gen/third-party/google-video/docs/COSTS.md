@@ -34,11 +34,13 @@ An 8 s Veo 3.1 clip with audio is about $3.20.
 - Omni: per Gemini API project and billing tier, https://ai.google.dev/gemini-api/docs/rate-limits.
 - Veo: Vertex AI quotas per project and region (Cloud console → IAM & Admin → Quotas).
 - A 429 from Google fails the job with Google's message. `GOOGLE_VIDEO_WORKERS` (default 2) caps how many clips
-  this server renders at once, which also caps how fast it spends.
+  this server renders at once, which also caps how fast it spends. `GOOGLE_VIDEO_MAX_QUEUED` (default 10) caps how
+  many more may wait; past it, submit returns 429 and nothing is queued or billed.
+- Without `resolution`, clips are requested at 720p, the resolution the estimate prices.
 
 ## Cheapest way to test
 
-1. `uv run pytest`: fake SDK clients, free.
+1. `uv run pytest`: fake SDK clients, plus the real SDK against mocked HTTP (`tests/test_sdk.py`), free.
 2. `dry_run: true`: validates, returns the estimate and backend readiness; nothing is queued or sent, free.
 3. One real clip: Omni at `360p`, `duration_s: 3` (about $0.07), or `veo-fast` silent at 4 s (about $0.40).
 

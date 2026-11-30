@@ -184,6 +184,10 @@ def generate(
     model = resolve_model(model)
     image_paths = [p for p in (image_paths or []) if p]
     _validate(prompt, model, aspect_ratio, image_size, len(image_paths))
+    # Send the size we price, so the image and the bill match the estimate whatever Google's default is.
+    # Unlisted gemini-* models keep Google's default: we do not know which sizes they accept.
+    if image_size is None and model in MODELS:
+        image_size = DEFAULT_SIZE
     inputs = [_input_image(p) for p in image_paths]
     estimate = estimate_cost(model, image_size)
     plan = {
@@ -191,7 +195,7 @@ def generate(
         "mode": "edit" if inputs else "text-to-image",
         "input_images": [str(p) for p in inputs],
         "aspect_ratio": aspect_ratio,
-        "image_size": image_size or DEFAULT_SIZE,
+        "image_size": image_size,
         "estimated_cost_usd": estimate,
     }
     if dry_run:

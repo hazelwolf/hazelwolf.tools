@@ -59,6 +59,8 @@ POLL_S = float(os.environ.get("GOOGLE_VIDEO_POLL_S", "10"))
 # Clips rendered at once (each is a cloud request; this only bounds spend rate and local threads).
 WORKERS = int(os.environ.get("GOOGLE_VIDEO_WORKERS", "2"))
 MAX_JOBS = int(os.environ.get("GOOGLE_VIDEO_MAX_JOBS", "100"))
+# Paid clips waiting for a worker; submit() rejects more with 429 so a large batch cannot pile up unbounded spend.
+MAX_QUEUED = int(os.environ.get("GOOGLE_VIDEO_MAX_QUEUED", "10"))
 
 API_HOST = os.environ.get("GOOGLE_VIDEO_API_HOST") or os.environ.get("API_HOST", "127.0.0.1")
 API_PORT = int(os.environ.get("GOOGLE_VIDEO_PORT", "8160"))

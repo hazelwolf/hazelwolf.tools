@@ -17,7 +17,7 @@ credentials (Gemini key, ADC) stay on the server and are never accepted from cli
 ## Errors
 
 `{"error": "<message>"}`. Validation fails before queuing with 400 (bad input) or 404 (missing input file, unknown
-job or file). Failures while a job runs (no credentials, Google refusal, quota, safety filter, timeout) end the
+job or file), or 429 when `GOOGLE_VIDEO_MAX_QUEUED` clips (default 10) are already waiting for a worker. Failures while a job runs (no credentials, Google refusal, quota, safety filter, timeout) end the
 job with `status: "failed"` and an `error` message starting with `Google API error:`.
 
 ## Endpoints

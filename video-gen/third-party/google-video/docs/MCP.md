@@ -38,7 +38,8 @@ Example flow:
 ```
 
 Validation errors (bad duration or resolution, an Omni-unsupported option, a missing file) are raised by
-`generate_video` before anything is queued or billed.
+`generate_video` before anything is queued or billed, as is a full queue (`GOOGLE_VIDEO_MAX_QUEUED` clips, default
+10, already waiting for a worker).
 
 ## Testing
 

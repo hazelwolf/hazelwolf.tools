@@ -8,4 +8,7 @@
   overridable per request.
 - In-memory job queue (`submit` / `get_job` / `list_jobs`) on a small thread pool; `dry_run` cost estimate;
   per-backend readiness in `health()`.
-- HTTP API, MCP server, skill and Postman collection; tests run against fake SDK clients.
+- HTTP API, MCP server, skill and Postman collection; tests run against fake SDK clients, plus the real
+  google-genai SDK on mocked HTTP (`tests/test_sdk.py`) to pin request and response fields for both backends.
+- `resolution` defaults to the priced `720p` and is always sent; at most `GOOGLE_VIDEO_MAX_QUEUED` (default 10)
+  paid clips wait for a worker, further submits get 429.

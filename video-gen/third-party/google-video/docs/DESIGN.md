@@ -38,7 +38,8 @@ api.py / mcp_server.py  ->  core.py (plan, jobs, files)  ->  client.py (omni_gen
   (`negative_prompt`, `seed`, silent audio). An option Omni ignores is rejected with a hint, not silently dropped.
 - Jobs: the wan pattern (`submit` / `get_job(wait_s)` / `list_jobs`, in memory, eviction of finished jobs past
   `MAX_JOBS`), but run on a small thread pool (`GOOGLE_VIDEO_WORKERS`, default 2), since the work is remote and
-  there is no local GPU to serialise on.
+  there is no local GPU to serialise on. At most `GOOGLE_VIDEO_MAX_QUEUED` (default 10) jobs wait for a worker;
+  further submits fail with 429 before a job is created, so a runaway batch cannot queue unbounded spend.
 - `client.py` is the only module importing `google.genai`. It builds one SDK client per credential set, lazily, so
   the server starts and `/health` works with nothing configured. It turns every SDK error family into
   `VendorError(message, status)`, and core maps those to `ServiceError` statuses.
