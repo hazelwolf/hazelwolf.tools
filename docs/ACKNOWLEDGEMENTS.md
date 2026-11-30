@@ -96,6 +96,8 @@ Thank you to the maintainers of:
 - [FastAPI](https://github.com/fastapi/fastapi), [Pydantic](https://github.com/pydantic/pydantic) and
   [Uvicorn](https://github.com/encode/uvicorn) - the HTTP APIs
 - [Model Context Protocol Python SDK](https://github.com/modelcontextprotocol/python-sdk) - the MCP servers
+- [Google Gen AI Python SDK](https://github.com/googleapis/python-genai) (`google-genai`, Apache-2.0) - the
+  Gemini API client behind the Google tools
 - [python-soundfile](https://github.com/bastibe/python-soundfile) - audio reading and writing
 - [uv](https://github.com/astral-sh/uv) and [Ruff](https://github.com/astral-sh/ruff) - environments and linting
 - [pre-commit](https://github.com/pre-commit/pre-commit) and [Gitleaks](https://github.com/gitleaks/gitleaks) -

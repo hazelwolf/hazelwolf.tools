@@ -1,0 +1,104 @@
+{
+  "info": {
+    "name": "Google Video",
+    "description": "Paid text/image-to-video with Gemini Omni Flash (default) or Veo 3.1 on Vertex AI. Start `google-video-api` first; Google credentials stay in the server's .env / ADC. Generation runs as jobs: Generate returns a job_id, then poll Get job. Every real job is billed; run the dry-run request first.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [{"key": "token", "value": "{{apiKey}}", "type": "string"}]
+  },
+  "variable": [
+    {"key": "baseUrl", "value": "http://127.0.0.1:8160"},
+    {"key": "jobId", "value": ""},
+    {"key": "videoName", "value": ""}
+  ],
+  "item": [
+    {
+      "name": "Health",
+      "request": {"method": "GET", "header": [], "url": "{{baseUrl}}/health",
+        "description": "Readiness of each backend (omni: Gemini key; veo: GCP project + ADC). Free: nothing is sent to Google."}
+    },
+    {
+      "name": "Models",
+      "request": {"method": "GET", "header": [], "url": "{{baseUrl}}/models",
+        "description": "Models per backend with resolutions, durations and estimated price per second."}
+    },
+    {
+      "name": "Generate (dry run, free)",
+      "request": {
+        "method": "POST",
+        "header": [{"key": "Content-Type", "value": "application/json"}],
+        "body": {"mode": "raw", "raw": "{\n  \"prompt\": \"A paper boat drifts down a rain-filled gutter, low tracking shot, rain patter\",\n  \"duration_s\": 6,\n  \"resolution\": \"720p\",\n  \"dry_run\": true\n}"},
+        "url": "{{baseUrl}}/generate",
+        "description": "Validates and returns estimated_cost_usd and backend_ready without queuing or calling Google."
+      }
+    },
+    {
+      "name": "Generate Omni (paid job)",
+      "event": [{"listen": "test", "script": {"type": "text/javascript", "exec": [
+        "const b = pm.response.json(); if (b.job_id) pm.collectionVariables.set('jobId', b.job_id);"
+      ]}}],
+      "request": {
+        "method": "POST",
+        "header": [{"key": "Content-Type", "value": "application/json"}],
+        "body": {"mode": "raw", "raw": "{\n  \"prompt\": \"A paper boat drifts down a rain-filled gutter, low tracking shot, rain patter\",\n  \"backend\": \"omni\",\n  \"aspect_ratio\": \"16:9\",\n  \"resolution\": \"720p\",\n  \"duration_s\": 6,\n  \"output_name\": \"boat\"\n}"},
+        "url": "{{baseUrl}}/generate",
+        "description": "Text-to-video on Gemini Omni Flash. Billed (about $0.42 for 6 s at 720p)."
+      }
+    },
+    {
+      "name": "Generate Veo (paid job)",
+      "event": [{"listen": "test", "script": {"type": "text/javascript", "exec": [
+        "const b = pm.response.json(); if (b.job_id) pm.collectionVariables.set('jobId', b.job_id);"
+      ]}}],
+      "request": {
+        "method": "POST",
+        "header": [{"key": "Content-Type", "value": "application/json"}],
+        "body": {"mode": "raw", "raw": "{\n  \"prompt\": \"A fox trots through fresh snow at dawn, breath visible\",\n  \"backend\": \"veo\",\n  \"model\": \"veo-3.1-fast-generate-001\",\n  \"duration_s\": 8,\n  \"negative_prompt\": \"blurry, text\",\n  \"seed\": 42,\n  \"generate_audio\": true,\n  \"output_name\": \"fox\"\n}"},
+        "url": "{{baseUrl}}/generate",
+        "description": "Text-to-video on Veo 3.1 Fast (Vertex AI). Billed; needs GOOGLE_VIDEO_GCP_PROJECT + ADC on the server."
+      }
+    },
+    {
+      "name": "Image to video (paid job)",
+      "event": [{"listen": "test", "script": {"type": "text/javascript", "exec": [
+        "const b = pm.response.json(); if (b.job_id) pm.collectionVariables.set('jobId', b.job_id);"
+      ]}}],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {"key": "prompt", "value": "The lantern flickers and the camera slowly pushes in", "type": "text"},
+            {"key": "image", "type": "file", "src": []},
+            {"key": "last_frame", "type": "file", "src": [], "disabled": true},
+            {"key": "duration_s", "value": "5", "type": "text"},
+            {"key": "dry_run", "value": "false", "type": "text"}
+          ]
+        },
+        "url": "{{baseUrl}}/img2video",
+        "description": "Pick a first-frame image (and optionally a last frame). Billed unless dry_run is true."
+      }
+    },
+    {
+      "name": "Get job",
+      "event": [{"listen": "test", "script": {"type": "text/javascript", "exec": [
+        "const b = pm.response.json(); if (b.result && b.result.name) pm.collectionVariables.set('videoName', b.result.name);"
+      ]}}],
+      "request": {"method": "GET", "header": [], "url": {"raw": "{{baseUrl}}/jobs/{{jobId}}?wait_s=60",
+        "host": ["{{baseUrl}}"], "path": ["jobs", "{{jobId}}"], "query": [{"key": "wait_s", "value": "60"}]},
+        "description": "Waits up to wait_s seconds for the job to finish."}
+    },
+    {
+      "name": "List jobs",
+      "request": {"method": "GET", "header": [], "url": "{{baseUrl}}/jobs"}
+    },
+    {
+      "name": "Get file",
+      "request": {"method": "GET", "header": [], "url": "{{baseUrl}}/files/{{videoName}}",
+        "description": "Download the finished MP4."}
+    }
+  ]
+}

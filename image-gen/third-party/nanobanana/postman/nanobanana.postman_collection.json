@@ -1,0 +1,77 @@
+{
+  "info": {
+    "name": "Nano Banana Image",
+    "description": "Text-to-image and image editing with Google's Nano Banana models (paid Gemini API). Start `nanobanana-api` first; the Google key stays in the server's .env. Generate and Edit are billed unless dry_run is true.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [{"key": "token", "value": "{{apiKey}}", "type": "string"}]
+  },
+  "variable": [
+    {"key": "baseUrl", "value": "http://127.0.0.1:8170"},
+    {"key": "imageName", "value": ""}
+  ],
+  "item": [
+    {
+      "name": "Health",
+      "request": {"method": "GET", "header": [], "url": "{{baseUrl}}/health",
+        "description": "Whether a Gemini key is configured. Free: nothing is sent to Google."}
+    },
+    {
+      "name": "Models",
+      "request": {"method": "GET", "header": [], "url": "{{baseUrl}}/models",
+        "description": "Known models with sizes, aspect ratios, input-image limits and list prices."}
+    },
+    {
+      "name": "Generate (dry run, free)",
+      "request": {
+        "method": "POST",
+        "header": [{"key": "Content-Type", "value": "application/json"}],
+        "body": {"mode": "raw", "raw": "{\n  \"prompt\": \"A neon sign that reads \\\"OPEN LATE\\\" above a rainy noodle bar, night photo\",\n  \"aspect_ratio\": \"16:9\",\n  \"image_size\": \"2K\",\n  \"dry_run\": true\n}"},
+        "url": "{{baseUrl}}/generate",
+        "description": "Validates the request and returns estimated_cost_usd without calling Google."
+      }
+    },
+    {
+      "name": "Generate (paid)",
+      "event": [{"listen": "test", "script": {"type": "text/javascript", "exec": [
+        "const b = pm.response.json(); if (b.name) pm.collectionVariables.set('imageName', b.name);"
+      ]}}],
+      "request": {
+        "method": "POST",
+        "header": [{"key": "Content-Type", "value": "application/json"}],
+        "body": {"mode": "raw", "raw": "{\n  \"prompt\": \"A neon sign that reads \\\"OPEN LATE\\\" above a rainy noodle bar, night photo\",\n  \"model\": \"gemini-nano-banana-2.1\",\n  \"aspect_ratio\": \"16:9\",\n  \"image_size\": \"1K\",\n  \"output_name\": \"noodle\"\n}"},
+        "url": "{{baseUrl}}/generate",
+        "description": "Text-to-image. Billed (about $0.034 at 1K on the default model). Add image_paths (local files on the server) to edit."
+      }
+    },
+    {
+      "name": "Edit with uploads (paid)",
+      "event": [{"listen": "test", "script": {"type": "text/javascript", "exec": [
+        "const b = pm.response.json(); if (b.name) pm.collectionVariables.set('imageName', b.name);"
+      ]}}],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {"key": "prompt", "value": "Replace the sky with a stormy sunset, keep everything else", "type": "text"},
+            {"key": "images", "type": "file", "src": []},
+            {"key": "model", "value": "gemini-3-pro-image", "type": "text"},
+            {"key": "image_size", "value": "1K", "type": "text"},
+            {"key": "dry_run", "value": "false", "type": "text"}
+          ]
+        },
+        "url": "{{baseUrl}}/edit",
+        "description": "Pick one or more image files for `images` (repeat the key for references). Billed unless dry_run is true."
+      }
+    },
+    {
+      "name": "Get file",
+      "request": {"method": "GET", "header": [], "url": "{{baseUrl}}/files/{{imageName}}",
+        "description": "Download the last generated image."}
+    }
+  ]
+}

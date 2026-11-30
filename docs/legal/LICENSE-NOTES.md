@@ -55,6 +55,11 @@ first image-gen comparison and were dropped. They are no longer in the eval.
 Use is governed by each vendor's terms of service and usage policies, not by this repo's license. Record the
 vendor's terms URL and any restrictions (commercial use, voice cloning, output ownership) in the tool's README.
 
+| Tool | Vendor / API | Terms | Notes |
+|---|---|---|---|
+| image-gen/third-party/nanobanana | Google Gemini API (Nano Banana image models), via the Apache-2.0 [`google-genai`](https://github.com/googleapis/python-genai) SDK | [Gemini API Additional Terms of Service](https://ai.google.dev/gemini-api/terms), [Generative AI Prohibited Use Policy](https://policies.google.com/terms/generative-ai/use-policy) | **Paid, billed per image.** Google claims no ownership of generated content; all images carry a SynthID watermark. Free-tier / unpaid-service data may be used by Google to improve products; paid-tier data is not (see the terms). Users in the EEA, Switzerland and the UK must use the paid tier |
+| video-gen/third-party/google-video | Google Gemini API (Gemini Omni Flash) and Google Cloud Vertex AI (Veo 3.1), via `google-genai` | Omni: [Gemini API Additional Terms of Service](https://ai.google.dev/gemini-api/terms). Veo: [Google Cloud Terms](https://cloud.google.com/terms) and [Service Specific Terms](https://cloud.google.com/terms/service-terms). Both: [Generative AI Prohibited Use Policy](https://policies.google.com/terms/generative-ai/use-policy) | **Paid, billed per second of video.** Output carries SynthID. Omni: uploading user videos or images of minors is not available in the EEA, Switzerland or the UK, and some images of recognisable people are refused. Veo runs under the GCP project's own agreement and data terms |
+
 ## Adding a tool
 
 Record in the tool README: upstream URL, pinned commit/tag, code license, weights license, and whether
