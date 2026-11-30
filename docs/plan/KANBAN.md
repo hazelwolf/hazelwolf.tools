@@ -74,14 +74,14 @@ GPU works again (driver 580-open). Already verified before the driver failure: `
 | SN-19 | SenseNova | Re-run the engine infographic with a shorter prompt (no circular cycle diagram) to cut label errors | To do | Follow-up from the comparison |
 | SN-20 | SenseNova | Try `SenseNova-U1-8B-MoT-Infographic-V3` and compare against U1.5 base and LoRA | To do | About 35 GB download |
 | SN-21 | SenseNova | Commit the SenseNova tool (submodule pointer, README, `uv.lock`, service code) | To do | Only when the owner asks |
-| CW-1 | Creative workflows | Get a lower-VRAM Z-Image Turbo (fp8 or GGUF) so the model fits in 12 GB without streaming weights from RAM | To do | bf16 (11.7 GB) is reloaded every run, about 1.38 s per step; only bf16 is installed. Compare speed and quality against bf16 |
-| CW-2 | Creative workflows | Switch the Z-Image workflow to `qwen_3_4b_fp8_mixed.safetensors` (5.6 GB, already downloaded) instead of the 8 GB fp16 encoder | To do | Check output quality against the fp16 encoder |
+| CW-2 | Creative workflows | Switch the Z-Image workflow to `qwen_3_4b_fp8_mixed.safetensors` (5.6 GB, already downloaded) instead of the 8 GB fp16 encoder | To do | `qwen_3_4b_fp4_mixed` (3.48 GB) also exists in `zhengnh/z_image_turbo`; check quality against the fp16 encoder |
 | CW-3 | Creative workflows | Make the Z-Image workflow usable for real work: batch / seed sweep, LoRA slot, optional upscale or refine stage | To do | API-format JSON, a CLI and seed control now exist via comfyflow (`z_image_turbo` workflow); LoRA slot, batch / seed sweep and upscale stage still missing |
 | CW-4 | Creative workflows | Document the Z-Image Turbo workflow in `creative/os/creative-workflows/docs/WORKFLOWS.md`: required model files, settings, measured timings | To do | The doc does not mention it yet |
 | CW-5 | Creative workflows | Clean up the Z-Image workflow's embedded note: replace the Comfy-Org issue link and Hugging Face paths with this repo's local paths | To do | Keep `workflows/` and `user/default/workflows/` copies in sync |
 | CW-7 | Creative workflows | Install `ffmpeg` / `ffprobe` on this machine | To do | Missing; needed to inspect and trim generated video. Test used PyAV from the ComfyUI venv instead |
 | CW-8 | Creative workflows | Comfyflow: progress updates for long jobs (ComfyUI websocket) and optional auto-start of ComfyUI | To do | Listed as open questions in `creative/custom/comfyflow/docs/DESIGN.md` |
 | CW-9 | Creative workflows | Comfyflow: import more workflows (`swap_person_scail2_int8`, `upscale_video_seedvr2`, `video_humo`), title their nodes, and time them | To do | Models for SCAIL-2 and SeedVR2 are not all downloaded yet |
+| CW-10 | Creative workflows | Qwen-Image 2.1 extras: base (non-Turbo) model, image-edit and background-removal workflows (official templates exist), optional prompt enhancer (9.5 GB encoder) | To do | Turbo text to image is done. Everything here is under the non-commercial Qwen Research License |
 | PL-2 | Platform | Fix two Ruff import-order findings in `media/custom/dropbox/tests/` | To do | `uvx ruff check media --fix` |
 | PL-4 | Platform | Verify paper titles and authors in `docs/ACKNOWLEDGEMENTS.md` | To do | Written from memory |
 | PL-5 | Platform | Fetch the `voicestudio` submodule | To do | `git submodule update --init audio-gen/os/voicestudio/upstream` |

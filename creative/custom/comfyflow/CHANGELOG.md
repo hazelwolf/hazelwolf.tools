@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- New workflows: `z_image_turbo_nvfp4` (about 5 s at 1024x1024, preferred) and `qwen_image_2_1_turbo` (Qwen-Image 2.1 Turbo int8, non-commercial license), both tested against ComfyUI.
+
 ## 0.1.0
 
 - Run ComfyUI API-format workflows by name; parameters come from node titles (`@name`) or raw `node_id.input`.
