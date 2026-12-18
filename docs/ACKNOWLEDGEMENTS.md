@@ -99,6 +99,8 @@ Thank you to the maintainers of:
 - [Google Gen AI Python SDK](https://github.com/googleapis/python-genai) (`google-genai`, Apache-2.0) - the
   Gemini API client behind the Google tools
 - [python-soundfile](https://github.com/bastibe/python-soundfile) - audio reading and writing
+- [NumPy](https://numpy.org), [SciPy](https://scipy.org), [Pillow](https://python-pillow.org) and
+  [rembg](https://github.com/danielgatis/rembg) - background removal in `image-gen/custom/bgremove`
 - [uv](https://github.com/astral-sh/uv) and [Ruff](https://github.com/astral-sh/ruff) - environments and linting
 - [pre-commit](https://github.com/pre-commit/pre-commit) and [Gitleaks](https://github.com/gitleaks/gitleaks) -
   commit-time checks

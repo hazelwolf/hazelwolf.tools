@@ -12,6 +12,7 @@ terms. Check each upstream project for the authoritative text before relying on 
 | creative/os/creative-workflows | https://github.com/Comfy-Org/ComfyUI | GPL-3.0 (`upstream/LICENSE`) | Not shipped here. Each file under `models/` keeps its own license |
 
 | image-gen/os/imagegen | https://github.com/filipstrand/mflux | MIT (`upstream/LICENSE`) | `Tongyi-MAI/Z-Image-Turbo` and `Boogu/Boogu-Image-0.1-Turbo`: Apache-2.0 (commercial use allowed) |
+| image-gen/custom/bgremove | none (own code); optional dependency https://github.com/danielgatis/rembg | Apache-2.0 (ours); rembg MIT | `subject` mode only: rembg models (`isnet-general-use` Apache-2.0, `u2net` Apache-2.0); flat mode uses no model |
 | video-gen/os/ltx | https://github.com/dgrauet/ltx-2-mlx | MIT (`upstream/LICENSE`) | LTX-2.5: **LTX-2.x Community License** - free under $10M annual revenue, paid license above (gated) |
 | video-gen/os/wan | https://github.com/lpalbou/mlx-gen | MIT (`upstream/LICENSE`) | `Wan-AI/Wan2.2-TI2V-5B` (8-bit package by AbstractFramework): Apache-2.0 (commercial use allowed) |
 

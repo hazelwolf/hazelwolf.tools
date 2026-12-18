@@ -5,10 +5,11 @@ description: >-
   text-heavy images like posters and menus (imagegen), LTX-2.5
   text/image-to-video with audio (ltx), Wan 2.2 Apache-licensed text/image-to-video (wan), VoiceStudio text to
   speech, voice cloning and transcription (voicestudio), saved ComfyUI workflows run by name (comfyflow),
-  Localbox to drop images or videos into ComfyUI input (localbox), paid Google Nano Banana image generation and
-  editing (nanobanana), and paid Google video with Gemini Omni Flash or Veo 3.1 (google-video). Use when the user
-  wants to generate an image or a video, animate a still, speak or narrate text, clone a voice, transcribe audio,
-  run a ComfyUI workflow, or copy media into ComfyUI, or asks what HazelWolf tools are available.
+  Localbox to drop images or videos into ComfyUI input (localbox), background removal to transparent PNG
+  (bgremove), paid Google Nano Banana image generation and editing (nanobanana), and paid Google video with Gemini
+  Omni Flash or Veo 3.1 (google-video). Use when the user wants to generate an image or a video, animate a still,
+  speak or narrate text, clone a voice, transcribe audio, run a ComfyUI workflow, copy media into ComfyUI, make an
+  image's background transparent, or asks what HazelWolf tools are available.
 ---
 
 # HazelWolf tools
