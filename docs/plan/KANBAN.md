@@ -1,7 +1,8 @@
 # Kanban tracker
 
 Single source of truth for work on this workspace. Update it in the same change as the work.
-Last updated: 2026-11-30.
+Last updated: 2026-12-18.
+To prioritise interactively: `python3 docs/plan/board/board.py --open` (see [board/README.md](board/README.md)).
 
 **Rules:** one row per card. Change the `Status` cell and move the row to the matching section when status
 changes. Mark a card `Done` only when it is verified, not just written, then move its row to

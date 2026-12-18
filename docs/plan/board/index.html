@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kanban board · priorities</title>
+<style>
+:root{
+  --bg:#f4f5f7; --panel:#fff; --ink:#1c2330; --ink2:#4a5566; --muted:#6b7686; --line:#dde1e7; --line2:#eceef2;
+  --accent:#2f5bd3; --accent-tint:#e8eefc; --now:#c2410c; --now-tint:#fdeee5; --next:#2f5bd3; --next-tint:#e8eefc;
+  --later:#5b6474; --later-tint:#eef0f3; --prog:#15803d; --prog-tint:#e3f4e9; --block:#b91c1c; --block-tint:#fbe7e7;
+  --r:10px; --shadow:0 1px 2px rgba(20,30,50,.06),0 1px 1px rgba(20,30,50,.04);
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#14161a; --panel:#1d2026; --ink:#e7eaf0; --ink2:#b7bfcc; --muted:#8a93a3; --line:#2e333c; --line2:#262a31;
+  --accent:#7aa2ff; --accent-tint:#22304d; --now:#fb923c; --now-tint:#3a2618; --next:#7aa2ff; --next-tint:#22304d;
+  --later:#a3acba; --later-tint:#2a2e36; --prog:#4ade80; --prog-tint:#173323; --block:#f87171; --block-tint:#3a1d1d;
+  --shadow:none;
+}}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font:14px/1.45 -apple-system,"Segoe UI",Inter,system-ui,sans-serif;background:var(--bg);color:var(--ink);min-height:100vh}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+code{font:12px ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--line2);padding:1px 4px;border-radius:4px;word-break:break-word}
+header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:14px 20px 12px}
+.top{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+h1{font-size:18px;font-weight:650;letter-spacing:-.01em}
+.sub{color:var(--muted);font-size:12.5px}
+.stats{display:flex;gap:8px;margin-left:auto;flex-wrap:wrap}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:3px 10px;font-size:12.5px;color:var(--ink2)}
+.stat b{color:var(--ink)}
+.save{font-size:12px;color:var(--muted);min-width:80px;text-align:right}
+.save.err{color:var(--block)}
+.bar{display:flex;gap:8px;align-items:center;margin-top:12px;flex-wrap:wrap}
+.search{flex:0 1 280px;height:32px;border:1px solid var(--line);border-radius:8px;background:var(--panel);padding:0 10px;color:var(--ink);font:inherit}
+.search:focus,.chip:focus-visible,.btn:focus-visible,.mv:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.chip{height:28px;padding:0 10px;border-radius:999px;border:1px solid var(--line);background:var(--panel);font-size:12.5px;color:var(--ink2);display:inline-flex;align-items:center;gap:6px}
+.chip.on{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.chip i{width:8px;height:8px;border-radius:2px;display:inline-block}
+.btn{height:32px;padding:0 12px;border-radius:8px;border:1px solid var(--line);background:var(--panel);font-size:13px;font-weight:550}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:#fff}
+.sp{flex:1}
+main{display:grid;grid-template-columns:repeat(4,minmax(250px,1fr));gap:14px;padding:16px 20px 40px;align-items:start}
+.lane{background:var(--panel);border:1px solid var(--line);border-radius:12px;display:flex;flex-direction:column;min-height:200px;max-height:calc(100vh - 150px)}
+.lane h2{font-size:13px;font-weight:650;display:flex;align-items:center;gap:8px;padding:12px 12px 4px}
+.lane h2 .n{font-weight:500;color:var(--muted)}
+.lane h2 .dot{width:10px;height:10px;border-radius:50%}
+.lane .hint{font-size:11.5px;color:var(--muted);padding:0 12px 8px}
+.list{flex:1;overflow-y:auto;padding:4px 10px 12px;display:flex;flex-direction:column;gap:8px;min-height:80px;border-radius:0 0 12px 12px;transition:background .15s}
+.list.over{background:var(--accent-tint)}
+.empty{border:1.5px dashed var(--line);border-radius:var(--r);padding:18px 10px;text-align:center;color:var(--muted);font-size:12.5px}
+.card{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--c,var(--line));border-radius:var(--r);padding:9px 10px 8px;box-shadow:var(--shadow);cursor:grab}
+.card.drag{opacity:.4}
+.card.hide{display:none}
+.card .r1{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.card .id{font:600 12px ui-monospace,Menlo,monospace}
+.card .area{font-size:11.5px;color:var(--muted)}
+.badge{font-size:11px;font-weight:600;padding:1px 7px;border-radius:999px;margin-left:auto}
+.badge.prog{background:var(--prog-tint);color:var(--prog)}
+.badge.block{background:var(--block-tint);color:var(--block)}
+.badge.todo{background:var(--line2);color:var(--muted)}
+.card .t{margin-top:5px;font-size:13.5px}
+.card details{margin-top:5px}
+.card summary{font-size:12px;color:var(--muted);cursor:pointer;list-style:none}
+.card summary::-webkit-details-marker{display:none}
+.card summary::before{content:"▸ ";}
+.card details[open] summary::before{content:"▾ ";}
+.card .notes{font-size:12.5px;color:var(--ink2);margin-top:4px}
+.card .acts{display:flex;gap:4px;margin-top:7px;flex-wrap:wrap}
+.mv{font-size:11.5px;padding:2px 7px;border-radius:6px;border:1px solid var(--line);color:var(--ink2)}
+.mv:hover{border-color:var(--accent);color:var(--accent)}
+.mv.ar{padding:2px 6px}
+.lane[data-lane=now] .dot{background:var(--now)} .lane[data-lane=next] .dot{background:var(--next)}
+.lane[data-lane=later] .dot{background:var(--later)} .lane[data-lane=backlog] .dot{background:transparent;border:2px solid var(--muted)}
+.lane[data-lane=now]{border-top:3px solid var(--now)} .lane[data-lane=next]{border-top:3px solid var(--next)}
+.lane[data-lane=later]{border-top:3px solid var(--later)}
+.rank{font:600 11px ui-monospace,Menlo,monospace;color:var(--muted);min-width:16px}
+dialog{margin:auto;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--ink);width:min(720px,92vw);max-height:80vh;padding:0}
+dialog::backdrop{background:rgba(10,15,25,.45)}
+dialog .dh{display:flex;align-items:center;padding:14px 16px;border-bottom:1px solid var(--line)}
+dialog .dh b{font-size:15px}
+dialog .dh button{margin-left:auto;font-size:18px;line-height:1;padding:4px 8px}
+dialog .db{padding:12px 16px 16px;overflow:auto;max-height:calc(80vh - 56px)}
+dialog table{border-collapse:collapse;width:100%;font-size:13px}
+dialog td{padding:6px 8px;border-top:1px solid var(--line2);vertical-align:top}
+dialog pre{white-space:pre-wrap;font:12.5px/1.5 ui-monospace,Menlo,monospace;background:var(--line2);border-radius:8px;padding:12px}
+.err-box{margin:40px auto;max-width:560px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px}
+.err-box pre{margin-top:10px;background:var(--line2);padding:10px;border-radius:8px;font:12.5px ui-monospace,Menlo,monospace}
+@media (max-width:1100px){main{grid-template-columns:repeat(2,minmax(250px,1fr))}}
+@media (max-width:640px){main{grid-template-columns:1fr}.lane{max-height:none}}
+</style>
+</head>
+<body>
+<header>
+  <div class="top">
+    <div><h1>Kanban priorities</h1><div class="sub" id="src"></div></div>
+    <div class="stats" id="stats"></div>
+    <span class="save" id="save" aria-live="polite"></span>
+  </div>
+  <div class="bar">
+    <input class="search" id="q" type="search" placeholder="Search cards (id, task, notes)" aria-label="Search cards">
+    <span id="areas"></span>
+    <button class="chip" id="prog" aria-pressed="false">In progress only</button>
+    <span class="sp"></span>
+    <button class="btn" id="done">Done</button>
+    <button class="btn" id="reload" title="Re-read KANBAN.md">Reload</button>
+    <button class="btn pri" id="prompt">Copy plan for Claude</button>
+  </div>
+</header>
+<main id="board"></main>
+<dialog id="dlg"><div class="dh"><b id="dt"></b><button onclick="dlg.close()" aria-label="Close">×</button></div><div class="db" id="db"></div></dialog>
+
+<script>
+const LANES = [
+  {key:'now', title:'Now', hint:'Doing next, in this order'},
+  {key:'next', title:'Next', hint:'After Now is done'},
+  {key:'later', title:'Later', hint:'Worth doing, not soon'},
+  {key:'backlog', title:'Backlog', hint:'Not prioritised yet, in KANBAN.md order'},
+];
+const AREA_COLOR = {AC:'#8b5cf6', SN:'#0ea5e9', IG:'#ec4899', VG:'#f59e0b', CW:'#14b8a6', PL:'#64748b', EV:'#84cc16'};
+const colorOf = id => AREA_COLOR[id.split('-')[0]] || '#94a3b8';
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const md = s => esc(s).replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\[([^\]]+)\]\(([^)]+)\)/g, '$1');
+const $ = id => document.getElementById(id);
+
+let B = null, lanes = {now:[], next:[], later:[]}, filter = {q:'', areas:new Set(), prog:false}, saveTimer;
+
+async function load(){
+  try {
+    const r = await fetch('/api/board', {cache:'no-store'});
+    if(!r.ok) throw new Error(r.status);
+    B = await r.json();
+  } catch(e) {
+    document.querySelector('main').outerHTML = `<div class="err-box"><b>The board needs its local server.</b>
+      <p class="sub" style="margin-top:6px">Start it from the repository root, then open the address it prints:</p>
+      <pre>python3 docs/plan/board/board.py --open</pre></div>`;
+    return;
+  }
+  const ids = new Set(B.cards.map(c => c.id));
+  lanes = {};
+  for(const k of ['now','next','later']) lanes[k] = (B.priorities.lanes[k] || []).filter(i => ids.has(i));
+  $('src').innerHTML = `Reads <code>${esc(B.kanban)}</code> · saves order to <code>${esc(B.priorities_file)}</code>`;
+  const areas = [...new Set(B.cards.map(c => c.id.split('-')[0]))];
+  const names = {}; B.cards.forEach(c => names[c.id.split('-')[0]] = c.area);
+  $('areas').innerHTML = areas.map(a => `<button class="chip ${filter.areas.has(a)?'on':''}" data-area="${a}" aria-pressed="${filter.areas.has(a)}"><i style="background:${AREA_COLOR[a]||'#94a3b8'}"></i>${esc(names[a])}</button>`).join(' ');
+  $('areas').querySelectorAll('.chip').forEach(b => b.onclick = () => { const a=b.dataset.area; filter.areas.has(a)?filter.areas.delete(a):filter.areas.add(a); load2(); });
+  render();
+}
+function load2(){ $('areas').querySelectorAll('.chip').forEach(b => { const on=filter.areas.has(b.dataset.area); b.classList.toggle('on',on); b.setAttribute('aria-pressed',on); }); applyFilter(); }
+
+const byId = id => B.cards.find(c => c.id === id);
+function laneOf(id){ for(const k of ['now','next','later']) if(lanes[k].includes(id)) return k; return 'backlog'; }
+function backlog(){ const taken = new Set([...lanes.now, ...lanes.next, ...lanes.later]); return B.cards.filter(c => !taken.has(c.id)).map(c => c.id); }
+
+function cardHtml(id, lane, i){
+  const c = byId(id), st = /progress/i.test(c.status) ? 'prog' : /block/i.test(c.status) ? 'block' : 'todo';
+  const moves = LANES.filter(l => l.key !== lane).map(l => `<button class="mv" data-go="${l.key}">${l.title}</button>`).join('');
+  const arrows = lane === 'backlog' ? '' : `<button class="mv ar" data-up aria-label="Move up">↑</button><button class="mv ar" data-down aria-label="Move down">↓</button>`;
+  return `<article class="card" draggable="true" data-id="${esc(c.id)}" style="--c:${colorOf(c.id)}">
+    <div class="r1">${lane!=='backlog'?`<span class="rank">${i+1}</span>`:''}<span class="id">${esc(c.id)}</span><span class="area">${esc(c.area)}</span><span class="badge ${st}">${esc(c.status)}</span></div>
+    <div class="t">${md(c.task)}</div>
+    ${c.notes ? `<details><summary>Notes</summary><div class="notes">${md(c.notes)}</div></details>` : ''}
+    <div class="acts">${arrows}${moves}</div></article>`;
+}
+function render(){
+  const lists = {...lanes, backlog: backlog()};
+  $('board').innerHTML = LANES.map(l => `<section class="lane" data-lane="${l.key}" aria-label="${l.title}">
+    <h2><span class="dot"></span>${l.title} <span class="n">${lists[l.key].length}</span></h2><div class="hint">${l.hint}</div>
+    <div class="list" data-lane="${l.key}">${lists[l.key].length ? lists[l.key].map((id,i)=>cardHtml(id,l.key,i)).join('') : `<div class="empty">Drag cards here</div>`}</div></section>`).join('');
+  const prog = B.cards.filter(c => /progress/i.test(c.status)).length, block = B.cards.filter(c => /block/i.test(c.status)).length;
+  $('stats').innerHTML = `<span class="stat"><b>${B.cards.length}</b> open</span><span class="stat"><b>${prog}</b> in progress</span>${block?`<span class="stat"><b>${block}</b> blocked</span>`:''}<span class="stat"><b>${lanes.now.length+lanes.next.length+lanes.later.length}</b> prioritised</span><span class="stat"><b>${B.done.length}</b> done</span>`;
+  wire(); applyFilter();
+}
+function applyFilter(){
+  const q = filter.q.toLowerCase();
+  document.querySelectorAll('.card').forEach(el => {
+    const c = byId(el.dataset.id);
+    const ok = (!q || [c.id,c.task,c.notes,c.area].join(' ').toLowerCase().includes(q))
+      && (!filter.areas.size || filter.areas.has(c.id.split('-')[0]))
+      && (!filter.prog || /progress/i.test(c.status));
+    el.classList.toggle('hide', !ok);
+  });
+}
+function move(id, to, index){
+  for(const k of ['now','next','later']) lanes[k] = lanes[k].filter(x => x !== id);
+  if(to !== 'backlog'){ const L = lanes[to]; L.splice(index ?? L.length, 0, id); }
+  render(); queueSave();
+}
+function wire(){
+  document.querySelectorAll('.card').forEach(el => {
+    const id = el.dataset.id;
+    el.addEventListener('dragstart', e => { e.dataTransfer.setData('text/plain', id); e.dataTransfer.effectAllowed='move'; el.classList.add('drag'); });
+    el.addEventListener('dragend', () => el.classList.remove('drag'));
+    el.querySelectorAll('[data-go]').forEach(b => b.onclick = () => move(id, b.dataset.go));
+    const up = el.querySelector('[data-up]'), down = el.querySelector('[data-down]');
+    if(up) up.onclick = () => { const k=laneOf(id), i=lanes[k].indexOf(id); if(i>0) move(id,k,i-1); };
+    if(down) down.onclick = () => { const k=laneOf(id), i=lanes[k].indexOf(id); if(i<lanes[k].length-1) move(id,k,i+1); };
+  });
+  document.querySelectorAll('.list').forEach(list => {
+    list.addEventListener('dragover', e => { e.preventDefault(); list.classList.add('over'); });
+    list.addEventListener('dragleave', e => { if(!list.contains(e.relatedTarget)) list.classList.remove('over'); });
+    list.addEventListener('drop', e => {
+      e.preventDefault(); list.classList.remove('over');
+      const id = e.dataTransfer.getData('text/plain'), to = list.dataset.lane;
+      if(!id || !byId(id)) return;
+      const after = [...list.querySelectorAll('.card:not(.drag)')].find(c => e.clientY < c.getBoundingClientRect().top + c.offsetHeight/2);
+      let index;
+      if(to !== 'backlog'){ const ids = lanes[to].filter(x => x !== id); index = after ? ids.indexOf(after.dataset.id) : ids.length; if(index < 0) index = ids.length; }
+      move(id, to, index);
+    });
+  });
+}
+function queueSave(){ $('save').textContent='Saving…'; $('save').className='save'; clearTimeout(saveTimer); saveTimer = setTimeout(save, 400); }
+async function save(){
+  try {
+    const r = await fetch('/api/priorities', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({lanes})});
+    if(!r.ok) throw new Error((await r.json()).error || r.status);
+    $('save').textContent = 'Saved';
+  } catch(e) { $('save').textContent = 'Not saved: ' + e.message; $('save').className = 'save err'; }
+}
+function planText(){
+  const line = id => { const c = byId(id); return `- ${c.id} (${c.area}, ${c.status}): ${c.task.replace(/`/g,'')}`; };
+  const part = (t, ids) => ids.length ? `${t}\n${ids.map(line).join('\n')}\n` : '';
+  return `Work through these cards from docs/plan/KANBAN.md in order. Follow INSTRUCTIONS.md, update each card's status as you go, and stop to ask before anything paid or destructive.\n\n`
+    + (part('Now:', lanes.now) || 'Now: (nothing prioritised yet)\n') + (lanes.next.length ? '\n' + part('Next (only after Now is done):', lanes.next) : '');
+}
+$('prompt').onclick = async () => {
+  const t = planText();
+  try { await navigator.clipboard.writeText(t); $('save').textContent='Plan copied'; $('save').className='save'; }
+  catch { $('dt').textContent='Plan for Claude'; $('db').innerHTML=`<pre>${esc(t)}</pre>`; dlg.showModal(); }
+};
+$('done').onclick = () => {
+  $('dt').textContent = `Done (${B.done.length})`;
+  $('db').innerHTML = B.done.length ? `<table>${B.done.map(c=>`<tr><td><code>${esc(c.id)}</code></td><td>${md(c.task)}</td></tr>`).join('')}</table>` : '<p class="sub">Nothing archived yet.</p>';
+  dlg.showModal();
+};
+$('reload').onclick = () => load().then(() => { $('save').textContent='Reloaded'; $('save').className='save'; });
+$('q').oninput = e => { filter.q = e.target.value; applyFilter(); };
+$('prog').onclick = () => { filter.prog = !filter.prog; $('prog').classList.toggle('on', filter.prog); $('prog').setAttribute('aria-pressed', filter.prog); applyFilter(); };
+const dlg = $('dlg');
+load();
+</script>
+</body>
+</html>

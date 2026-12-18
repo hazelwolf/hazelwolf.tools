@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "kanban-board",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": ["docs/plan/board/board.py"],
+      "port": 8190
+    }
+  ]
+}
