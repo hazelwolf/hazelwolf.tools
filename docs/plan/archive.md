@@ -1,6 +1,6 @@
 # Kanban archive
 
-Completed cards moved out of [KANBAN.md](KANBAN.md). Last updated: 2026-11-12.
+Completed cards moved out of [KANBAN.md](KANBAN.md). Last updated: 2026-12-18.
 
 | ID | Area | Task | Status | Notes |
 |---|---|---|---|---|
@@ -17,3 +17,4 @@ Completed cards moved out of [KANBAN.md](KANBAN.md). Last updated: 2026-11-12.
 | CW-6 | Creative workflows | Comfyflow: thin CLI, HTTP API and MCP wrapper that runs ComfyUI workflows by name (`creative/custom/comfyflow`) | Done | 13 unit tests pass. Tested live against ComfyUI 0.38.0: Z-Image Turbo (about 12 s) and LTX-2.3 talking-person video with file uploads (56 s for 3 s), via CLI, MCP stdio and the HTTP API; imported both from the UI run history |
 | EV-1 | Evals | Image-gen eval (`evals/image-gen`): runner, 40-prompt set, blind review page, tally; smoke run of Z-Image, FLUX.2 klein 4B, Qwen-Image 2.1 Turbo, Boogu | Done | 2026-11-12. Kept Z-Image (people, general) and Boogu (text-heavy), now both served by `image-gen/os/imagegen` (then named zimage) |
 | PL-12 | Platform | Rename the image tool `zimage` → `imagegen` (folder, package, entrypoints, `IMAGEGEN_*` env vars, MCP server, `/imagegen` skill, Postman, docs, eval paths) | Done | 2026-11-12. Model key `zimage` unchanged. Submodule keeps its internal name `image-gen/os/zimage/upstream`; path updated. `hw install` re-registered the MCP server; 25 + 8 tests and `hw test imagegen` pass |
+| PL-13 | Platform | Interactive Kanban board (`docs/plan/board/`): Backlog, Ongoing (Now / Next / Later) and Completed columns, filters, priorities saved to `priorities.json` | Done | Verified in the browser 2026-12-18: moves, drag and drop, reorder, reload, filters, bad input rejected |

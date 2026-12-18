@@ -6,6 +6,7 @@ description: >-
   production notes and sources. Use when the user asks for a video script,
   storyboard script, launch/promo/explainer/customer-story video, or voice-over
   copy for a campaign, and wants it to follow marketing best practices.
+disable-model-invocation: true
 ---
 
 # Marketing video script

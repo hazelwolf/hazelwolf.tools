@@ -50,6 +50,7 @@ uvx ruff check . && uvx ruff format .   # config in ruff.toml; **/upstream is fo
 pre-commit run --all-files              # gitleaks + ruff
 git submodule update --init --recursive # if cloned without --recurse-submodules
 creative/os/creative-workflows/run.sh   # start ComfyUI on 127.0.0.1:8188 (needed by comfyflow)
+python3 docs/plan/board/board.py --open # interactive Kanban board on 127.0.0.1:8190 (docs/plan/board/README.md)
 ```
 
 ## Architecture
@@ -98,7 +99,9 @@ they run without weights, GPU or network. Follow that pattern.
 - `custom/` tools keep a `CHANGELOG.md` and `docs/DESIGN.md`; new upstreams need a row in `docs/legal/LICENSE-NOTES.md`
   and `docs/ACKNOWLEDGEMENTS.md`.
 - Skills are symlinked (not copied) into `.claude/skills/` and `.cursor/skills/`.
-- Keep `docs/plan/KANBAN.md` current; mark a card Done only when verified, then move it to `archive.md`.
+- Keep `docs/plan/KANBAN.md` current; mark a card Done only when verified, then move it to `archive.md`. When asked
+  what to work on next, read the owner's order in `docs/plan/priorities.json` (lanes `now`, `next`, `later`), if present.
+  Keep that order but skip IDs that are no longer open in `KANBAN.md` (the file is not updated when cards are archived).
 - Never bypass gitleaks with `--no-verify`; allowlist false positives in `.gitleaks.toml`.
 - End each commit with the co-author trailer of the agent committing it (Claude Code or Cursor; see Git in
   `INSTRUCTIONS.md`), never another agent's.

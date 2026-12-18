@@ -6,6 +6,12 @@ __pycache__/
 !.env.example
 models/
 outputs/
+# bgremove results, written next to their input
+*-transparent.png
+*-transparent.webp
+*-transparent-*.png
+*-transparent-*.webp
+*-transparent*-preview*.jpg
 .vscode/
 
 # ComfyUI runtime data. Workflow JSON under creative/os/creative-workflows/workflows/ stays tracked.
@@ -13,3 +19,6 @@ creative/os/creative-workflows/input/
 creative/os/creative-workflows/output/
 creative/os/creative-workflows/temp/
 creative/os/creative-workflows/user/
+
+# Local-only working folders
+creative/custom/video-editor/

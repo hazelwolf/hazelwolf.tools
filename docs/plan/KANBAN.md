@@ -1,7 +1,8 @@
 # Kanban tracker
 
 Single source of truth for work on this workspace. Update it in the same change as the work.
-Last updated: 2026-11-30.
+Last updated: 2026-12-18.
+To prioritise interactively: `python3 docs/plan/board/board.py --open` (see [board/README.md](board/README.md)).
 
 **Rules:** one row per card. Change the `Status` cell and move the row to the matching section when status
 changes. Mark a card `Done` only when it is verified, not just written, then move its row to
@@ -14,7 +15,7 @@ Area codes: `AC` AudioCraft, `IG` image-gen, `SN` SenseNova-U1, `PL` platform/wo
 | Status | Cards |
 |---|---|
 | Blocked | 0 |
-| In progress | 3 |
+| In progress | 4 |
 | To do | 48 |
 | Done | 0 (see [archive.md](archive.md)) |
 
@@ -28,6 +29,7 @@ _(nothing)_
 |---|---|---|---|---|
 | VG-2 | Video-gen | `video-gen/third-party/google-video`: Gemini Omni Flash (default, Gemini key) + Veo 3.1 on Vertex AI (GCP + ADC), paid | In progress | Veo 3.1 preview ids were shut down in the Gemini API on 2026-10-22. Tests (fake SDK), docs, skill, Postman written; no real (billed) call made yet; Veo prices unverified (`docs/COSTS.md`) |
 | IG-1 | Image-gen | `image-gen/third-party/nanobanana`: Nano Banana text-to-image and editing via the paid Gemini API | In progress | Tests (fake SDK), docs, skill, Postman written; no real (billed) call made yet |
+| IG-2 | Image-gen | `image-gen/custom/bgremove`: background removal CLI + skill (flat + subject modes) | In progress | Flat mode verified on a diagram, subject mode (rembg `isnet-general-use`) on a portrait; both in tests (subject with a fake rembg); no API/MCP yet |
 | CW-0 | Creative workflows | ComfyUI submodule, models and workflows beside `upstream`, relative `--base-directory` | In progress | Pin `e9027f2b`. Files are in place. Server starts with `run.sh` and Z-Image Turbo ran end to end (CW-6); other workflows not yet run |
 
 ## To do
