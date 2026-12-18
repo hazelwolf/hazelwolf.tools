@@ -1,8 +1,13 @@
 # Kanban board
 
-An interactive view of [`../KANBAN.md`](../KANBAN.md) for deciding what to work on next. Drag cards into
-**Now**, **Next** and **Later** (or use the buttons on each card), reorder them with ↑ ↓, and filter by area,
-search text or "In progress only". Finished cards from [`../archive.md`](../archive.md) are under **Done**.
+An interactive view of [`../KANBAN.md`](../KANBAN.md) for deciding what to work on next, in three columns:
+
+- **Backlog**: open cards you have not prioritised yet, in `KANBAN.md` order.
+- **Ongoing**: your priorities, in three sections, **Now**, **Next** and **Later**. Drag cards in (or use
+  the buttons on each card) and reorder them with ↑ ↓.
+- **Completed**: finished cards from [`../archive.md`](../archive.md), read-only.
+
+Filter by area, search text or "In progress only".
 
 ## Launch
 

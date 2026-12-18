@@ -39,7 +39,7 @@ h1{font-size:18px;font-weight:650;letter-spacing:-.01em}
 .btn{height:32px;padding:0 12px;border-radius:8px;border:1px solid var(--line);background:var(--panel);font-size:13px;font-weight:550}
 .btn.pri{background:var(--accent);border-color:var(--accent);color:#fff}
 .sp{flex:1}
-main{display:grid;grid-template-columns:repeat(4,minmax(250px,1fr));gap:14px;padding:16px 20px 40px;align-items:start}
+main{display:grid;grid-template-columns:minmax(260px,1fr) minmax(300px,1.25fr) minmax(240px,.9fr);gap:14px;padding:16px 20px 40px;align-items:start}
 .lane{background:var(--panel);border:1px solid var(--line);border-radius:12px;display:flex;flex-direction:column;min-height:200px;max-height:calc(100vh - 150px)}
 .lane h2{font-size:13px;font-weight:650;display:flex;align-items:center;gap:8px;padding:12px 12px 4px}
 .lane h2 .n{font-weight:500;color:var(--muted)}
@@ -69,10 +69,21 @@ main{display:grid;grid-template-columns:repeat(4,minmax(250px,1fr));gap:14px;pad
 .mv{font-size:11.5px;padding:2px 7px;border-radius:6px;border:1px solid var(--line);color:var(--ink2)}
 .mv:hover{border-color:var(--accent);color:var(--accent)}
 .mv.ar{padding:2px 6px}
-.lane[data-lane=now] .dot{background:var(--now)} .lane[data-lane=next] .dot{background:var(--next)}
-.lane[data-lane=later] .dot{background:var(--later)} .lane[data-lane=backlog] .dot{background:transparent;border:2px solid var(--muted)}
-.lane[data-lane=now]{border-top:3px solid var(--now)} .lane[data-lane=next]{border-top:3px solid var(--next)}
-.lane[data-lane=later]{border-top:3px solid var(--later)}
+.lane[data-lane=backlog] h2 .dot{background:transparent;border:2px solid var(--muted)}
+.lane[data-lane=ongoing]{border-top:3px solid var(--accent)} .lane[data-lane=ongoing] h2 .dot{background:var(--accent)}
+.lane[data-lane=completed]{border-top:3px solid var(--prog)} .lane[data-lane=completed] h2 .dot{background:var(--prog)}
+.sections{flex:1;overflow-y:auto;padding:0 0 10px}
+.sections .list{overflow:visible;flex:none;min-height:56px;padding-bottom:6px}
+.sec{border-top:1px solid var(--line2)}
+.sec:first-child{border-top:0}
+.sec h3{font-size:12.5px;font-weight:650;display:flex;align-items:baseline;gap:7px;padding:10px 12px 6px}
+.sec h3 .dot{width:8px;height:8px;border-radius:50%;align-self:center}
+.sec h3 .n{font-weight:500;color:var(--muted)}
+.sec h3 .sh{font-weight:400;font-size:11.5px;color:var(--muted);margin-left:auto}
+.sec[data-lane=now] .dot{background:var(--now)} .sec[data-lane=next] .dot{background:var(--next)} .sec[data-lane=later] .dot{background:var(--later)}
+.sec[data-lane=now] .card{--c:var(--now)} .sec[data-lane=next] .card{--c:var(--next)} .sec[data-lane=later] .card{--c:var(--later)}
+.card.done{cursor:default;box-shadow:none;--c:var(--prog);padding:7px 10px}
+.card.done .t{margin-top:3px;font-size:13px;color:var(--ink2)}
 .rank{font:600 11px ui-monospace,Menlo,monospace;color:var(--muted);min-width:16px}
 dialog{margin:auto;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--ink);width:min(720px,92vw);max-height:80vh;padding:0}
 dialog::backdrop{background:rgba(10,15,25,.45)}
@@ -85,8 +96,7 @@ dialog td{padding:6px 8px;border-top:1px solid var(--line2);vertical-align:top}
 dialog pre{white-space:pre-wrap;font:12.5px/1.5 ui-monospace,Menlo,monospace;background:var(--line2);border-radius:8px;padding:12px}
 .err-box{margin:40px auto;max-width:560px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px}
 .err-box pre{margin-top:10px;background:var(--line2);padding:10px;border-radius:8px;font:12.5px ui-monospace,Menlo,monospace}
-@media (max-width:1100px){main{grid-template-columns:repeat(2,minmax(250px,1fr))}}
-@media (max-width:640px){main{grid-template-columns:1fr}.lane{max-height:none}}
+@media (max-width:900px){main{grid-template-columns:1fr}.lane{max-height:none}}
 </style>
 </head>
 <body>
@@ -101,7 +111,6 @@ dialog pre{white-space:pre-wrap;font:12.5px/1.5 ui-monospace,Menlo,monospace;bac
     <span id="areas"></span>
     <button class="chip" id="prog" aria-pressed="false">In progress only</button>
     <span class="sp"></span>
-    <button class="btn" id="done">Done</button>
     <button class="btn" id="reload" title="Re-read KANBAN.md">Reload</button>
     <button class="btn pri" id="prompt">Copy plan for Claude</button>
   </div>
@@ -110,12 +119,12 @@ dialog pre{white-space:pre-wrap;font:12.5px/1.5 ui-monospace,Menlo,monospace;bac
 <dialog id="dlg"><div class="dh"><b id="dt"></b><button onclick="dlg.close()" aria-label="Close">×</button></div><div class="db" id="db"></div></dialog>
 
 <script>
-const LANES = [
-  {key:'now', title:'Now', hint:'Doing next, in this order'},
-  {key:'next', title:'Next', hint:'After Now is done'},
-  {key:'later', title:'Later', hint:'Worth doing, not soon'},
-  {key:'backlog', title:'Backlog', hint:'Not prioritised yet, in KANBAN.md order'},
+const SECTIONS = [
+  {key:'now', title:'Now', hint:'doing next, in order'},
+  {key:'next', title:'Next', hint:'after Now'},
+  {key:'later', title:'Later', hint:'worth doing, not soon'},
 ];
+const LANES = [...SECTIONS, {key:'backlog', title:'Backlog'}];
 const AREA_COLOR = {AC:'#8b5cf6', SN:'#0ea5e9', IG:'#ec4899', VG:'#f59e0b', CW:'#14b8a6', PL:'#64748b', EV:'#84cc16'};
 const colorOf = id => AREA_COLOR[id.split('-')[0]] || '#94a3b8';
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -147,7 +156,7 @@ async function load(){
 }
 function load2(){ $('areas').querySelectorAll('.chip').forEach(b => { const on=filter.areas.has(b.dataset.area); b.classList.toggle('on',on); b.setAttribute('aria-pressed',on); }); applyFilter(); }
 
-const byId = id => B.cards.find(c => c.id === id);
+const byId = id => B.cards.find(c => c.id === id) || B.done.find(c => c.id === id);
 function laneOf(id){ for(const k of ['now','next','later']) if(lanes[k].includes(id)) return k; return 'backlog'; }
 function backlog(){ const taken = new Set([...lanes.now, ...lanes.next, ...lanes.later]); return B.cards.filter(c => !taken.has(c.id)).map(c => c.id); }
 
@@ -161,11 +170,23 @@ function cardHtml(id, lane, i){
     ${c.notes ? `<details><summary>Notes</summary><div class="notes">${md(c.notes)}</div></details>` : ''}
     <div class="acts">${arrows}${moves}</div></article>`;
 }
+function doneHtml(c){
+  return `<article class="card done" data-id="${esc(c.id)}"><div class="r1"><span class="id">${esc(c.id)}</span><span class="area">${esc(c.area)}</span></div><div class="t">${md(c.task)}</div></article>`;
+}
+function listHtml(key, ids){
+  return `<div class="list" data-lane="${key}">${ids.length ? ids.map((id,i)=>cardHtml(id,key,i)).join('') : `<div class="empty">Drag cards here</div>`}</div>`;
+}
 function render(){
-  const lists = {...lanes, backlog: backlog()};
-  $('board').innerHTML = LANES.map(l => `<section class="lane" data-lane="${l.key}" aria-label="${l.title}">
-    <h2><span class="dot"></span>${l.title} <span class="n">${lists[l.key].length}</span></h2><div class="hint">${l.hint}</div>
-    <div class="list" data-lane="${l.key}">${lists[l.key].length ? lists[l.key].map((id,i)=>cardHtml(id,l.key,i)).join('') : `<div class="empty">Drag cards here</div>`}</div></section>`).join('');
+  const bl = backlog(), ongoing = lanes.now.length + lanes.next.length + lanes.later.length;
+  $('board').innerHTML = `
+  <section class="lane" data-lane="backlog" aria-label="Backlog">
+    <h2><span class="dot"></span>Backlog <span class="n">${bl.length}</span></h2><div class="hint">Not prioritised yet, in KANBAN.md order</div>${listHtml('backlog', bl)}</section>
+  <section class="lane" data-lane="ongoing" aria-label="Ongoing">
+    <h2><span class="dot"></span>Ongoing <span class="n">${ongoing}</span></h2><div class="hint">Your priorities, top to bottom</div>
+    <div class="sections">${SECTIONS.map(s => `<div class="sec" data-lane="${s.key}" aria-label="${s.title}"><h3><span class="dot"></span>${s.title} <span class="n">${lanes[s.key].length}</span><span class="sh">${s.hint}</span></h3>${listHtml(s.key, lanes[s.key])}</div>`).join('')}</div></section>
+  <section class="lane" data-lane="completed" aria-label="Completed">
+    <h2><span class="dot"></span>Completed <span class="n">${B.done.length}</span></h2><div class="hint">From archive.md; mark cards Done in KANBAN.md once verified</div>
+    <div class="list">${B.done.length ? B.done.map(doneHtml).join('') : '<div class="empty">Nothing completed yet</div>'}</div></section>`;
   const prog = B.cards.filter(c => /progress/i.test(c.status)).length, block = B.cards.filter(c => /block/i.test(c.status)).length;
   $('stats').innerHTML = `<span class="stat"><b>${B.cards.length}</b> open</span><span class="stat"><b>${prog}</b> in progress</span>${block?`<span class="stat"><b>${block}</b> blocked</span>`:''}<span class="stat"><b>${lanes.now.length+lanes.next.length+lanes.later.length}</b> prioritised</span><span class="stat"><b>${B.done.length}</b> done</span>`;
   wire(); applyFilter();
@@ -186,7 +207,7 @@ function move(id, to, index){
   render(); queueSave();
 }
 function wire(){
-  document.querySelectorAll('.card').forEach(el => {
+  document.querySelectorAll('.card[draggable]').forEach(el => {
     const id = el.dataset.id;
     el.addEventListener('dragstart', e => { e.dataTransfer.setData('text/plain', id); e.dataTransfer.effectAllowed='move'; el.classList.add('drag'); });
     el.addEventListener('dragend', () => el.classList.remove('drag'));
@@ -195,7 +216,7 @@ function wire(){
     if(up) up.onclick = () => { const k=laneOf(id), i=lanes[k].indexOf(id); if(i>0) move(id,k,i-1); };
     if(down) down.onclick = () => { const k=laneOf(id), i=lanes[k].indexOf(id); if(i<lanes[k].length-1) move(id,k,i+1); };
   });
-  document.querySelectorAll('.list').forEach(list => {
+  document.querySelectorAll('.list[data-lane]').forEach(list => {
     list.addEventListener('dragover', e => { e.preventDefault(); list.classList.add('over'); });
     list.addEventListener('dragleave', e => { if(!list.contains(e.relatedTarget)) list.classList.remove('over'); });
     list.addEventListener('drop', e => {
@@ -227,11 +248,6 @@ $('prompt').onclick = async () => {
   const t = planText();
   try { await navigator.clipboard.writeText(t); $('save').textContent='Plan copied'; $('save').className='save'; }
   catch { $('dt').textContent='Plan for Claude'; $('db').innerHTML=`<pre>${esc(t)}</pre>`; dlg.showModal(); }
-};
-$('done').onclick = () => {
-  $('dt').textContent = `Done (${B.done.length})`;
-  $('db').innerHTML = B.done.length ? `<table>${B.done.map(c=>`<tr><td><code>${esc(c.id)}</code></td><td>${md(c.task)}</td></tr>`).join('')}</table>` : '<p class="sub">Nothing archived yet.</p>';
-  dlg.showModal();
 };
 $('reload').onclick = () => load().then(() => { $('save').textContent='Reloaded'; $('save').className='save'; });
 $('q').oninput = e => { filter.q = e.target.value; applyFilter(); };
