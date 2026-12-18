@@ -109,10 +109,12 @@ def remove_flat(
     else:
         bg_mask = near
 
-    region = ndimage.binary_dilation(bg_mask, iterations=edge) if edge > 0 else bg_mask
+    # Background itself is cleared fully; colour-to-alpha only softens the edge band around it, so every pixel
+    # within the tolerance really disappears.
+    band = (ndimage.binary_dilation(bg_mask, iterations=edge) & ~bg_mask) if edge > 0 else np.zeros_like(bg_mask)
     a = color_to_alpha(rgb, bg)
     a = np.clip((a - floor) / (1 - floor), 0, 1)
-    alpha = np.where(region, a, 1.0)
+    alpha = np.where(bg_mask, 0.0, np.where(band, a, 1.0))
 
     safe = np.maximum(alpha, 1e-6)[..., None]
     out_rgb = np.where(alpha[..., None] > 0, (rgb - bg * (1 - alpha[..., None])) / safe, 0)

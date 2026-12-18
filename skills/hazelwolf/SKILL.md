@@ -50,11 +50,20 @@ $HW test               # check every MCP server starts, lists its tools and repo
 
    Start servers and long jobs in the background.
 
+   `bgremove` has no MCP server or API: run its CLI through the launcher with an **absolute** input path (the
+   launcher changes directory, so relative paths break). It writes `<name>-transparent.png` next to the input, or
+   to the path given with `-o`, not to `outputs/`:
+
+   ```bash
+   $HW bgremove run /abs/path/diagram.png --preview            # flat mode: diagrams, slides, logos, screenshots
+   $HW bgremove run /abs/path/photo.jpg --mode subject         # people and products; needs `uv sync --extra ml` once
+   ```
+
 For images, the `imagegen` tool holds two models: Z-Image (default) for people, photos, scenes and styles, and Boogu
 (`model: "boogu"`) for text-heavy images such as posters, menus, labels and book covers. Its skill has the routing
 table.
 
-Generated files go to the tool's `outputs/` folder inside the workspace (`$HW dir <tool>`). Copy results into the
+Generated files go to the tool's `outputs/` folder inside the workspace (`$HW dir <tool>`), except bgremove (above). Copy results into the
 current project when the user wants them there.
 
 ## Setup on a new machine

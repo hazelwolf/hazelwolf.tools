@@ -170,8 +170,8 @@ function cardHtml(id, lane, i){
     ${c.notes ? `<details><summary>Notes</summary><div class="notes">${md(c.notes)}</div></details>` : ''}
     <div class="acts">${arrows}${moves}</div></article>`;
 }
-function doneHtml(c){
-  return `<article class="card done" data-id="${esc(c.id)}"><div class="r1"><span class="id">${esc(c.id)}</span><span class="area">${esc(c.area)}</span></div><div class="t">${md(c.task)}</div></article>`;
+function doneHtml(c, i){
+  return `<article class="card done" data-id="${esc(c.id)}" data-done="${i}"><div class="r1"><span class="id">${esc(c.id)}</span><span class="area">${esc(c.area)}</span></div><div class="t">${md(c.task)}</div></article>`;
 }
 function listHtml(key, ids){
   return `<div class="list" data-lane="${key}">${ids.length ? ids.map((id,i)=>cardHtml(id,key,i)).join('') : `<div class="empty">Drag cards here</div>`}</div>`;
@@ -186,7 +186,7 @@ function render(){
     <div class="sections">${SECTIONS.map(s => `<div class="sec" data-lane="${s.key}" aria-label="${s.title}"><h3><span class="dot"></span>${s.title} <span class="n">${lanes[s.key].length}</span><span class="sh">${s.hint}</span></h3>${listHtml(s.key, lanes[s.key])}</div>`).join('')}</div></section>
   <section class="lane" data-lane="completed" aria-label="Completed">
     <h2><span class="dot"></span>Completed <span class="n">${B.done.length}</span></h2><div class="hint">From archive.md; mark cards Done in KANBAN.md once verified</div>
-    <div class="list">${B.done.length ? B.done.map(doneHtml).join('') : '<div class="empty">Nothing completed yet</div>'}</div></section>`;
+    <div class="list">${B.done.length ? B.done.map((c, i) => doneHtml(c, i)).join('') : '<div class="empty">Nothing completed yet</div>'}</div></section>`;
   const prog = B.cards.filter(c => /progress/i.test(c.status)).length, block = B.cards.filter(c => /block/i.test(c.status)).length;
   $('stats').innerHTML = `<span class="stat"><b>${B.cards.length}</b> open</span><span class="stat"><b>${prog}</b> in progress</span>${block?`<span class="stat"><b>${block}</b> blocked</span>`:''}<span class="stat"><b>${lanes.now.length+lanes.next.length+lanes.later.length}</b> prioritised</span><span class="stat"><b>${B.done.length}</b> done</span>`;
   wire(); applyFilter();
@@ -194,7 +194,7 @@ function render(){
 function applyFilter(){
   const q = filter.q.toLowerCase();
   document.querySelectorAll('.card').forEach(el => {
-    const c = byId(el.dataset.id);
+    const c = el.dataset.done != null ? B.done[+el.dataset.done] : byId(el.dataset.id);  // archive IDs can repeat
     const ok = (!q || [c.id,c.task,c.notes,c.area].join(' ').toLowerCase().includes(q))
       && (!filter.areas.size || filter.areas.has(c.id.split('-')[0]))
       && (!filter.prog || /progress/i.test(c.status));

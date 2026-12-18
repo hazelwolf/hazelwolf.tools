@@ -117,3 +117,17 @@ def test_subject_mode_without_ml_extra_says_how_to_install(tmp_path, monkeypatch
 def test_unknown_mode_is_rejected(tmp_path):
     with pytest.raises(core.ServiceError, match="mode must be"):
         core.remove_background(_diagram(tmp_path), mode="magic")
+
+
+@pytest.mark.parametrize("edge", [0, 1])
+def test_background_within_tolerance_is_fully_cleared(tmp_path, edge):
+    img = Image.new("RGB", (40, 40), (255, 255, 255))
+    for x in range(0, 40, 2):
+        img.putpixel((x, 0), (237, 237, 237))  # #ededed: within tolerance 0.08 of white, on the border
+    ImageDraw.Draw(img).rectangle((15, 15, 25, 25), fill=(20, 20, 20))
+    p = tmp_path / "g.png"
+    img.save(p)
+    r = core.remove_background(p, background="#ffffff", tolerance=0.08, edge=edge)
+    a = np.asarray(Image.open(r.output))[..., 3]
+    assert a[0, 0] == 0 and a[0, 2] == 0  # the light-grey border pixels are gone, not left at alpha ~8
+    assert a[20, 20] == 255

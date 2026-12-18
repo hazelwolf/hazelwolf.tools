@@ -70,8 +70,10 @@ user's answers leave the look open. Skip them when the user supplied a complete
 brand system and a reference video, or when they say no.
 
 - Make **2-3 distinct directions** (not three shades of one idea). Each is one
-  1920x1080 frame of a representative moment, such as a key data beat or a
-  title, plus a short name and a one-line rationale.
+  frame of a representative moment, such as a key data beat or a title, plus a
+  short name and a one-line rationale. Render it at the master format's aspect
+  ratio and resolution (1920x1080 for 16:9, 1080x1920 for 9:16, 1080x1080 for
+  1:1), so layout, type and safe areas are approved in the shape they ship in.
 - Prefer an HTML frame rendered to PNG when the direction depends on exact colours,
   type and layout. Use Playwright for the render: the browser pane, or
   `NODE_PATH=$(npm root -g) node` with chromium. Use the `imagegen` skill for
@@ -128,5 +130,7 @@ next step.
 - Do not fill a factual gap with a guess. Guess only matters of taste, and only
   in Quick direction and Your call.
 - Never imitate a specific existing film, ad, game or brand look, or use
-  another brand's identity, logos or characters. A user's reference describes a
-  quality to aim for, never something to copy.
+  another brand's identity, logos or characters without authorisation. A client
+  brand the user is authorised to use (supplied brand kit, logo and usage rules)
+  is fine: follow its rules exactly. A user's reference describes a quality to
+  aim for, never something to copy.
