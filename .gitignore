@@ -13,3 +13,6 @@ creative/os/creative-workflows/input/
 creative/os/creative-workflows/output/
 creative/os/creative-workflows/temp/
 creative/os/creative-workflows/user/
+
+# Local-only working folders
+creative/custom/video-editor/
