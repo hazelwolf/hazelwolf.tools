@@ -4,7 +4,10 @@ An interactive view of [`../KANBAN.md`](../KANBAN.md) for deciding what to work 
 
 - **Backlog**: open cards you have not prioritised yet, in `KANBAN.md` order.
 - **Ongoing**: your priorities, in three sections, **Now**, **Next** and **Later**. Drag cards in (or use
-  the buttons on each card) and reorder them with ↑ ↓.
+  the buttons on each card) and reorder them with ↑ ↓. A card whose status in `KANBAN.md` is "In progress"
+  appears at the end of **Now** on its own, unless you have already placed it in a section. It is not written to
+  `priorities.json` until you move it yourself, so it leaves Now again when its status changes. To send one back
+  to Backlog, change its status in `KANBAN.md`.
 - **Completed**: finished cards from [`../archive.md`](../archive.md), read-only.
 
 Filter by area, search text or "In progress only".

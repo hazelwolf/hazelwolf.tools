@@ -38,6 +38,17 @@ The ltx-2-mlx port is MIT, but the LTX-2.5 weights are under Lightricks' LTX-2.x
 $10M or more in annual revenue need a paid commercial agreement. The packs are gated, so each user accepts the
 license on Hugging Face. See `video-gen/os/ltx/LICENSE-NOTES.md`.
 
+### ComfyUI model weights (`creative/os/creative-workflows/models`, not in git)
+
+Each checkpoint keeps its own license; check it before commercial use.
+
+- **Qwen-Image-2.1 / 2.1 Turbo** (`qwen_image_2.1_turbo_int8_convrot`, `qwen3vl_8b_int8_convrot`, VAE): Qwen Research
+  License. Non-commercial use only (research or evaluation). Commercial use needs a separate license from Alibaba
+  (model-business@notice.qwencloud.com). Do not use its outputs in client or paid work without that license. Using
+  outputs to train a distributed AI model requires the "Built with Qwen" notice.
+- **Z-Image Turbo** (bf16 and the community NVFP4 repack): Apache-2.0 per the Hugging Face model cards. The NVFP4
+  file is a third-party quantization.
+
 ## Evals (`evals/`)
 
 Evals download extra model weights to compare against our tools. They run locally, and the weights stay in a

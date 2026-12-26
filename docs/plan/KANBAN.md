@@ -1,7 +1,7 @@
 # Kanban tracker
 
 Single source of truth for work on this workspace. Update it in the same change as the work.
-Last updated: 2026-12-18.
+Last updated: 2026-12-26.
 To prioritise interactively: `python3 docs/plan/board/board.py --open` (see [board/README.md](board/README.md)).
 
 **Rules:** one row per card. Change the `Status` cell and move the row to the matching section when status
@@ -30,7 +30,6 @@ _(nothing)_
 | VG-2 | Video-gen | `video-gen/third-party/google-video`: Gemini Omni Flash (default, Gemini key) + Veo 3.1 on Vertex AI (GCP + ADC), paid | In progress | Veo 3.1 preview ids were shut down in the Gemini API on 2026-10-22. Tests (fake SDK), docs, skill, Postman written; no real (billed) call made yet; Veo prices unverified (`docs/COSTS.md`) |
 | IG-1 | Image-gen | `image-gen/third-party/nanobanana`: Nano Banana text-to-image and editing via the paid Gemini API | In progress | Tests (fake SDK), docs, skill, Postman written; no real (billed) call made yet |
 | IG-2 | Image-gen | `image-gen/custom/bgremove`: background removal CLI + skill (flat + subject modes) | In progress | Flat mode verified on a diagram, subject mode (rembg `isnet-general-use`) on a portrait; both in tests (subject with a fake rembg); no API/MCP yet |
-| CW-0 | Creative workflows | ComfyUI submodule, models and workflows beside `upstream`, relative `--base-directory` | In progress | Pin `e9027f2b`. Files are in place. Server starts with `run.sh` and Z-Image Turbo ran end to end (CW-6); other workflows not yet run |
 
 ## To do
 
@@ -74,12 +73,7 @@ GPU works again (driver 580-open). Already verified before the driver failure: `
 | SN-19 | SenseNova | Re-run the engine infographic with a shorter prompt (no circular cycle diagram) to cut label errors | To do | Follow-up from the comparison |
 | SN-20 | SenseNova | Try `SenseNova-U1-8B-MoT-Infographic-V3` and compare against U1.5 base and LoRA | To do | About 35 GB download |
 | SN-21 | SenseNova | Commit the SenseNova tool (submodule pointer, README, `uv.lock`, service code) | To do | Only when the owner asks |
-| CW-1 | Creative workflows | Get a lower-VRAM Z-Image Turbo (fp8 or GGUF) so the model fits in 12 GB without streaming weights from RAM | To do | bf16 (11.7 GB) is reloaded every run, about 1.38 s per step; only bf16 is installed. Compare speed and quality against bf16 |
-| CW-2 | Creative workflows | Switch the Z-Image workflow to `qwen_3_4b_fp8_mixed.safetensors` (5.6 GB, already downloaded) instead of the 8 GB fp16 encoder | To do | Check output quality against the fp16 encoder |
 | CW-3 | Creative workflows | Make the Z-Image workflow usable for real work: batch / seed sweep, LoRA slot, optional upscale or refine stage | To do | API-format JSON, a CLI and seed control now exist via comfyflow (`z_image_turbo` workflow); LoRA slot, batch / seed sweep and upscale stage still missing |
-| CW-4 | Creative workflows | Document the Z-Image Turbo workflow in `creative/os/creative-workflows/docs/WORKFLOWS.md`: required model files, settings, measured timings | To do | The doc does not mention it yet |
-| CW-5 | Creative workflows | Clean up the Z-Image workflow's embedded note: replace the Comfy-Org issue link and Hugging Face paths with this repo's local paths | To do | Keep `workflows/` and `user/default/workflows/` copies in sync |
-| CW-7 | Creative workflows | Install `ffmpeg` / `ffprobe` on this machine | To do | Missing; needed to inspect and trim generated video. Test used PyAV from the ComfyUI venv instead |
 | CW-8 | Creative workflows | Comfyflow: progress updates for long jobs (ComfyUI websocket) and optional auto-start of ComfyUI | To do | Listed as open questions in `creative/custom/comfyflow/docs/DESIGN.md` |
 | CW-9 | Creative workflows | Comfyflow: import more workflows (`swap_person_scail2_int8`, `upscale_video_seedvr2`, `video_humo`), title their nodes, and time them | To do | Models for SCAIL-2 and SeedVR2 are not all downloaded yet |
 | PL-2 | Platform | Fix two Ruff import-order findings in `media/custom/dropbox/tests/` | To do | `uvx ruff check media --fix` |

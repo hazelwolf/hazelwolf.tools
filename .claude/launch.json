@@ -4,8 +4,19 @@
     {
       "name": "kanban-board",
       "runtimeExecutable": "python3",
-      "runtimeArgs": ["docs/plan/board/board.py"],
+      "runtimeArgs": [
+        "docs/plan/board/board.py"
+      ],
       "port": 8190
+    },
+    {
+      "name": "llm-router",
+      "runtimeExecutable": "bash",
+      "runtimeArgs": [
+        "-c",
+        "exec \"$HOME/.local/bin/llama\" serve --models-preset \"$HOME/models/gguf/presets.ini\" --models-max 1 --host 127.0.0.1 --port 8085"
+      ],
+      "port": 8085
     }
   ]
 }

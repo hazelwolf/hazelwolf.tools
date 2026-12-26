@@ -140,6 +140,7 @@ def submit(name: str, params: dict | None = None, randomize_seed: bool = True) -
             if workflows.is_file_target(graph, node_id, input_name):
                 values[key] = _upload(str(value))
     final, seeds = workflows.apply_params(graph, exposed, values, randomize_seed)
+    final = workflows.prune_switches(final)
     resp = _call("POST", "/prompt", json={"prompt": final, "client_id": uuid.uuid4().hex})
     if resp.status_code != 200:
         raise FlowError(f"ComfyUI rejected the workflow: {_reject_message(resp)}", 400)

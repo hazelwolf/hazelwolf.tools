@@ -30,6 +30,11 @@ Files in `creative/os/creative-workflows/workflows/api/` (ComfyUI API format):
 | Name | What it does | Typical time on the 12 GB GPU |
 |---|---|---|
 | `z_image_turbo` | Text to image, Z-Image Turbo bf16, 8 steps | about 12 s at 1024x1024 |
+| `z_image_turbo_nvfp4` | Same, with NVFP4 weights (4.5 GB, fits fully in VRAM). Preferred | about 5 s at 1024x1024 |
+| `qwen_image_2_1_turbo` | Qwen-Image 2.1 Turbo, 7B int8, 8 steps. Best text rendering, native 2K. **Non-commercial license** | about 7 s at 1 MP, 33 s at 2K (4 MP) |
+| `qwen_image_2_1` | Qwen-Image 2.1 base, 25 steps, higher quality; `enhance=true` adds the prompt enhancer. **Non-commercial** | about 19 s at 1 MP; 56 s with `enhance` |
+| `qwen_image_2_1_edit` | Edit one image by instruction (`image`, `prompt`, optional `enhance`). **Non-commercial** | 25-29 s; 76 s with `enhance` |
+| `qwen_image_2_1_bgremove` | Transparent PNG cutout of the subject (`image`). **Non-commercial** | 24-28 s |
 | `video_ltx2_3_id_lora` | Talking-person video with audio from a reference image, voice and prompt, LTX-2.3 22B fp8 | about 1-1.5 min for 5 s at 832x480 |
 
 Add your own: run it once in the ComfyUI UI, then `comfyflow import <name> --description "..."`. Nodes titled `@name` become parameters; the import titles common nodes for you.
