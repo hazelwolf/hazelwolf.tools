@@ -101,6 +101,9 @@ Thank you to the maintainers of:
 - [python-soundfile](https://github.com/bastibe/python-soundfile) - audio reading and writing
 - [NumPy](https://numpy.org), [SciPy](https://scipy.org), [Pillow](https://python-pillow.org) and
   [rembg](https://github.com/danielgatis/rembg) - background removal in `image-gen/custom/bgremove`
+- [Tauri](https://github.com/tauri-apps/tauri), [reqwest](https://github.com/seanmonstar/reqwest),
+  [Tokio](https://github.com/tokio-rs/tokio) and [Serde](https://github.com/serde-rs/serde) - the
+  `creative/custom/studio` desktop app
 - [uv](https://github.com/astral-sh/uv) and [Ruff](https://github.com/astral-sh/ruff) - environments and linting
 - [pre-commit](https://github.com/pre-commit/pre-commit) and [Gitleaks](https://github.com/gitleaks/gitleaks) -
   commit-time checks

@@ -1,0 +1,59 @@
+{
+  "_about": "Menu of HazelWolf Studio. Sections are top-level menu items, workflows are their sub-items, and models are the tested ComfyUI workflow files (creative/os/creative-workflows/workflows/api/<file>.json) offered for each workflow. Add a model only after it has been tested for that workflow. A workflow with status 'planned' shows as coming soon.",
+  "sections": [
+    {
+      "id": "creative",
+      "name": "Creative",
+      "workflows": [
+        {
+          "id": "text-to-image",
+          "name": "Text to image",
+          "icon": "✦",
+          "description": "Write a prompt, get an image.",
+          "models": [
+            {
+              "file": "z_image_turbo_nvfp4",
+              "name": "Z-Image Turbo · NVFP4",
+              "note": "Fastest: about 5-8 s at 1 MP. People, photos, scenes, art styles.",
+              "license": "Apache-2.0",
+              "default": true
+            },
+            {
+              "file": "z_image_turbo",
+              "name": "Z-Image Turbo · bf16",
+              "note": "Full-precision weights, same look: about 12 s at 1 MP.",
+              "license": "Apache-2.0"
+            },
+            {
+              "file": "qwen_image_2_1_turbo",
+              "name": "Qwen-Image 2.1 Turbo",
+              "note": "Best at legible text (signs, posters, labels), native up to 2K: about 7 s at 1 MP.",
+              "license": "Non-commercial",
+              "restricted": true
+            }
+          ]
+        },
+        {
+          "id": "image-edit",
+          "name": "Image edit",
+          "icon": "✎",
+          "description": "Change an existing image with an instruction.",
+          "status": "planned",
+          "models": [
+            { "file": "qwen_image_2_1_image_edit", "name": "Qwen-Image 2.1 Edit", "license": "Non-commercial", "restricted": true }
+          ]
+        },
+        {
+          "id": "background-removal",
+          "name": "Background removal",
+          "icon": "◐",
+          "description": "Cut the subject out onto a transparent background.",
+          "status": "planned",
+          "models": [
+            { "file": "qwen_image_2_1_background_removal", "name": "Qwen-Image 2.1", "license": "Non-commercial", "restricted": true }
+          ]
+        }
+      ]
+    }
+  ]
+}
