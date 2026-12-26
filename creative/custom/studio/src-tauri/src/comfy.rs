@@ -79,7 +79,9 @@ impl Comfy {
         if let Some(pos) = has("queue_pending") {
             return Ok(JobState::Queued(pos + 1));
         }
-        Ok(JobState::Missing)
+        // It may have finished between the two requests above: it left the queue after the first history read.
+        let history = self.get(&format!("/history/{prompt_id}")).await?;
+        Ok(history.get(prompt_id).map(summarize).unwrap_or(JobState::Missing))
     }
 
     pub async fn view(&self, image: &OutputImage) -> Result<Vec<u8>, String> {

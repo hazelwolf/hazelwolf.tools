@@ -39,9 +39,11 @@ const state = {
   resolution: 1,
   target: UNSORTED,
   jobs: new Map(), // job_id -> {state, seconds, position, error, workflow, params, prompt_id, project}
+  early: new Map(), // job_id -> latest event that arrived before generate() returned its ticket
   selected: new Set(),
-  lastClicked: null,
-  lightbox: null, // index into visible()
+  lastClicked: null, // id of the last clicked tile, the anchor for shift-click ranges
+  lightbox: null, // last position in visible(); fallback when the open image is gone
+  lightboxId: null, // id of the open image
   search: "",
 };
 
@@ -329,14 +331,17 @@ function tile(g, index) {
   return t;
 }
 
+// The anchor is an id, found again in the current list: a search or refresh since the last click changes positions.
+// If the anchor is no longer shown, a shift-click selects just the clicked tile.
 function toggleSelect(id, index, range) {
   const items = visible();
-  if (range && state.lastClicked !== null) {
-    const [a, b] = [Math.min(state.lastClicked, index), Math.max(state.lastClicked, index)];
+  const anchor = range ? items.findIndex((g) => g.id === state.lastClicked) : -1;
+  if (anchor >= 0) {
+    const [a, b] = [Math.min(anchor, index), Math.min(Math.max(anchor, index), items.length - 1)];
     for (let i = a; i <= b; i++) state.selected.add(items[i].id);
   } else if (state.selected.has(id)) state.selected.delete(id);
   else state.selected.add(id);
-  state.lastClicked = index;
+  state.lastClicked = id;
   renderGallery();
 }
 
@@ -385,23 +390,33 @@ async function toggleFavorite(g) {
 }
 
 // ---------------------------------------------------------------- lightbox
+// The lightbox follows an image id, not a position: a job finishing while it is open puts a new image at the front
+// of the list, and a position would then point at a different image. The position is only a fallback for when the
+// image itself has gone (deleted or moved out of this view), so the neighbour shows next.
 function openLightbox(index) {
   state.lightbox = index;
+  state.lightboxId = visible()[index]?.id ?? null;
   $("lightbox").classList.remove("hidden");
   renderLightbox();
 }
-function closeLightbox() { state.lightbox = null; $("lightbox").classList.add("hidden"); }
+function closeLightbox() { state.lightbox = null; state.lightboxId = null; $("lightbox").classList.add("hidden"); }
+function lbIndex(items) {
+  const i = items.findIndex((g) => g.id === state.lightboxId);
+  return i >= 0 ? i : Math.min(state.lightbox, items.length - 1);
+}
 function lbStep(d) {
-  const n = visible().length;
-  if (!n) return closeLightbox();
-  state.lightbox = (state.lightbox + d + n) % n;
+  const items = visible();
+  if (!items.length) return closeLightbox();
+  state.lightbox = (lbIndex(items) + d + items.length) % items.length;
+  state.lightboxId = items[state.lightbox].id;
   renderLightbox();
 }
 function renderLightbox() {
   const items = visible();
   if (state.lightbox === null || !items.length) return closeLightbox();
-  state.lightbox = Math.min(state.lightbox, items.length - 1);
+  state.lightbox = lbIndex(items);
   const g = items[state.lightbox];
+  state.lightboxId = g.id;
   $("lb-img").src = imgUrl(g);
   $("lb-prompt").textContent = g.prompt || "(no prompt)";
   $("lb-fav").textContent = g.favorite ? "★ Favorited" : "☆ Favorite";
@@ -423,7 +438,7 @@ function renderLightbox() {
   }
   $("lb-meta").replaceChildren(...rows.flatMap(([k, v]) => [el("dt", {}, k), el("dd", {}, v)]));
 }
-function lbCurrent() { return state.lightbox === null ? null : visible()[state.lightbox]; }
+function lbCurrent() { return state.lightbox === null ? null : visible().find((g) => g.id === state.lightboxId) || null; }
 
 // ---------------------------------------------------------------- workflows + options
 // Sidebar "Creative" group: one item per workflow in the catalog. Planned or not-yet-installed ones are disabled.
@@ -674,6 +689,12 @@ async function submit(workflow, params, count, project, task) {
       });
     }
     renderGallery();
+    // Jobs report as soon as they are submitted, but the tickets only come back once the whole batch is in, so an
+    // early job may already have finished or failed. Apply what it reported now that its tile exists.
+    for (const t of tickets) {
+      const ev = state.early.get(t.job_id);
+      if (ev) { state.early.delete(t.job_id); onJob({ payload: ev }); }
+    }
   } catch (e) { fail(e); }
 }
 
@@ -723,10 +744,19 @@ function reuse(g) {
 
 function onJob({ payload: ev }) {
   const job = state.jobs.get(ev.job_id);
-  if (!job) return;
+  if (!job) {
+    state.early.set(ev.job_id, ev); // its ticket hasn't arrived yet; submit() applies the latest event
+    return;
+  }
   if (ev.state === "done") {
     state.jobs.delete(ev.job_id);
     refresh().catch(fail);
+    return;
+  }
+  if (ev.state === "cancelled") {
+    state.jobs.delete(ev.job_id);
+    document.querySelector(`.tile.pending[data-job="${ev.job_id}"]`)?.remove();
+    toast("Cancelled");
     return;
   }
   const changed = job.state !== ev.state || job.position !== ev.position;

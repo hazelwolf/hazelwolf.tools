@@ -179,6 +179,21 @@ fn coerce(name: &str, kind: &str, value: &Value) -> Result<Value, String> {
             _ => return Err(bad()),
         },
         _ => {
+            // Integers exactly when they are written as integers: going through f64 rounds above 2^53, and ComfyUI
+            // seeds go up to 2^64 - 1.
+            if kind == "integer" {
+                let exact = match value {
+                    Value::Number(n) => n.as_i64().map(Value::from).or_else(|| n.as_u64().map(Value::from)),
+                    Value::String(s) => {
+                        let s = s.trim();
+                        s.parse::<i64>().ok().map(Value::from).or_else(|| s.parse::<u64>().ok().map(Value::from))
+                    }
+                    _ => None,
+                };
+                if let Some(v) = exact {
+                    return Ok(v);
+                }
+            }
             let number = match value {
                 Value::Number(n) => n.as_f64().ok_or_else(bad)?,
                 Value::String(s) => s.trim().parse::<f64>().map_err(|_| bad())?,
@@ -284,6 +299,21 @@ mod tests {
         let (graph, seeds) = apply(&sample(), &values).unwrap();
         assert_eq!(graph["3"]["inputs"]["seed"], 42);
         assert_eq!(seeds["sampler.seed"], 42);
+    }
+
+    #[test]
+    fn large_seeds_stay_exact() {
+        // 2^53 + 1 and u64::MAX are not representable as f64; both must reach ComfyUI unchanged.
+        for seed in ["9007199254740993", "18446744073709551615"] {
+            let n: u64 = seed.parse().unwrap();
+            for v in [json!(seed), json!(n)] {
+                let values = json!({"sampler.seed": v}).as_object().unwrap().clone();
+                let (graph, _) = apply(&sample(), &values).unwrap();
+                assert_eq!(graph["3"]["inputs"]["seed"].as_u64(), Some(n), "{v}");
+            }
+        }
+        let values = json!({"sampler.steps": "4.0"}).as_object().unwrap().clone();
+        assert_eq!(apply(&sample(), &values).unwrap().0["3"]["inputs"]["steps"], 4);
     }
 
     #[test]

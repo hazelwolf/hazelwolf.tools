@@ -9,6 +9,11 @@
 - Verified with the release build: switching to Qwen-Image 2.1 Turbo loads its own options and rendered legible
   text in 11.8 s; the image appears under Text to image.
 
+- Review fixes: deleting a project refuses any non-empty folder (it could erase images without a sidecar); the
+  lightbox and shift-click ranges follow image ids, not positions; cancelled jobs show as cancelled, not failed; a
+  prompt that finishes between the history and queue reads is still imported; job events that arrive before a
+  batch's tickets are applied; integer parameters (seeds up to 2^64 - 1) are passed exactly.
+
 - Binary renamed to `hazelwolf-studio` (unique window class), window icon set at startup.
 - `install-desktop-entry.sh`: per-user desktop entry and icon, so GNOME's dock and app grid show the wolf icon.
   Verified with the release build on GNOME 46 (X11).

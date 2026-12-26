@@ -164,10 +164,13 @@ impl Library {
             return Err("Unsorted can't be deleted".into());
         }
         let dir = self.project_dir(name)?;
-        if !Self::sidecars(&dir).is_empty() {
-            return Err("move or delete its images first; only empty projects can be deleted".into());
+        // Any entry counts, not just sidecars: an image whose sidecar was never written, or a file the user put
+        // there, must not be erased. remove_dir refuses a non-empty folder too, in case one appears meanwhile.
+        let empty = fs::read_dir(&dir).map_err(|e| e.to_string())?.next().is_none();
+        if !empty {
+            return Err("move or delete what's in it first; only empty projects can be deleted".into());
         }
-        fs::remove_dir_all(dir).map_err(|e| e.to_string())
+        fs::remove_dir(dir).map_err(|e| e.to_string())
     }
 
     fn sidecars(dir: &Path) -> Vec<PathBuf> {
@@ -386,6 +389,16 @@ mod tests {
         assert_eq!(lib.generations(Some("q")).unwrap().len(), 1);
         lib.create_project("empty").unwrap();
         lib.delete_project("empty").unwrap();
+
+        // No sidecars, but an image without one and a user file: both must survive.
+        lib.create_project("loose").unwrap();
+        let loose = lib.root.join("loose");
+        fs::write(loose.join("orphan.png"), PNG_1X2).unwrap();
+        assert!(lib.delete_project("loose").is_err());
+        fs::remove_file(loose.join("orphan.png")).unwrap();
+        fs::create_dir(loose.join("refs")).unwrap();
+        assert!(lib.delete_project("loose").is_err());
+        assert!(loose.join("refs").is_dir());
     }
 
     #[test]

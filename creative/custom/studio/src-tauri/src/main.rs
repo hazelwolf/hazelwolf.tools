@@ -12,7 +12,7 @@ use config::Config;
 use library::{Generation, Library, Meta, Project};
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Map, Value};
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 use tauri::{Emitter, Manager, State};
@@ -24,6 +24,9 @@ struct App {
     comfy: Comfy,
     lib: Arc<Library>,
     specs: Mutex<HashMap<String, Value>>,
+    /// Prompt ids the user cancelled. A cancelled queued prompt just vanishes from ComfyUI (no history entry) and an
+    /// interrupted one reports an error, so jobs check this set to report "cancelled" rather than "failed".
+    cancelled: Arc<Mutex<HashSet<String>>>,
 }
 
 #[derive(Serialize)]
@@ -143,7 +146,7 @@ async fn generate(handle: tauri::AppHandle, app: State<'_, App>, req: GenerateRe
         let mut values = req.params.clone();
         for name in &seed_names {
             if let Some(seed) = values.get(name).and_then(|v| v.as_u64().or_else(|| v.as_str()?.trim().parse().ok())) {
-                values.insert(name.clone(), json!(seed + i as u64));
+                values.insert(name.clone(), json!(seed.wrapping_add(i as u64)));
             }
         }
         let job_id = library::new_id();
@@ -181,7 +184,9 @@ fn spawn_job(
 ) {
     let comfy = app.comfy.clone();
     let lib = app.lib.clone();
+    let cancelled = app.cancelled.clone();
     tauri::async_runtime::spawn(async move {
+        let was_cancelled = || cancelled.lock().map(|mut s| s.remove(&prompt_id)).unwrap_or(false);
         let started = Instant::now();
         let emit = |state: &str, position: usize, error: Option<String>, generations: Vec<Generation>| {
             let ev = JobEvent {
@@ -203,9 +208,11 @@ fn spawn_job(
             match comfy.state(&prompt_id).await {
                 Ok(JobState::Queued(pos)) => emit("queued", pos, None, vec![]),
                 Ok(JobState::Running) => emit("running", 0, None, vec![]),
+                Ok(JobState::Failed(_) | JobState::Missing) if was_cancelled() => return emit("cancelled", 0, None, vec![]),
                 Ok(JobState::Failed(e)) => return emit("failed", 0, Some(e), vec![]),
                 Ok(JobState::Missing) => return emit("failed", 0, Some("ComfyUI dropped the job".into()), vec![]),
                 Ok(JobState::Done(images)) => {
+                    was_cancelled(); // cancelled too late to stop it: keep the image, forget the request
                     let seconds = started.elapsed().as_secs_f64();
                     let mut saved = Vec::new();
                     for image in &images {
@@ -248,7 +255,13 @@ fn spawn_job(
 
 #[tauri::command]
 async fn cancel_job(app: State<'_, App>, prompt_id: String) -> Result<(), String> {
-    app.comfy.cancel(&prompt_id).await
+    // Mark it first: a queued prompt vanishes as soon as it is deleted, and the job may poll before we return.
+    app.cancelled.lock().map_err(|e| e.to_string())?.insert(prompt_id.clone());
+    let res = app.comfy.cancel(&prompt_id).await;
+    if res.is_err() {
+        app.cancelled.lock().map_err(|e| e.to_string())?.remove(&prompt_id);
+    }
+    res
 }
 
 /// Front-end errors and notes, printed to the terminal that started the app.
@@ -337,7 +350,13 @@ fn main() {
     let cfg = Config::load();
     let lib = Arc::new(Library::new(cfg.library_dir.clone()));
     let scheme_lib = lib.clone();
-    let state = App { comfy: Comfy::new(&cfg.comfy_url), cfg, lib, specs: Mutex::new(HashMap::new()) };
+    let state = App {
+        comfy: Comfy::new(&cfg.comfy_url),
+        cfg,
+        lib,
+        specs: Mutex::new(HashMap::new()),
+        cancelled: Arc::new(Mutex::new(HashSet::new())),
+    };
     tauri::Builder::default()
         .register_uri_scheme_protocol("studio", move |_ctx, request| serve_file(&scheme_lib, request.uri().path()))
         .setup(|app| {
