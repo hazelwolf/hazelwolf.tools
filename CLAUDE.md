@@ -15,7 +15,8 @@ own `.venv` and exposes the same capability three ways: an HTTP API, an MCP serv
 Current tools: `image-gen/os/imagegen` (Z-Image-Turbo, plus Boogu Image Turbo for text-heavy images, via mflux/MLX),
 `video-gen/os/ltx` (LTX-2.5 via ltx-2-mlx), `video-gen/os/wan` (Wan 2.2 via mlx-gen), `audio-gen/os/voicestudio`
 (OmniVoice), `creative/custom/comfyflow` (runs saved ComfyUI workflows), `media/custom/localbox` (drop files into
-tagged folders). `audio-gen/os/audiocraft` and
+tagged folders), `creative/custom/studio` (HazelWolf Studio: Tauri 2 desktop app that generates images through
+ComfyUI and sorts them into project folders; Rust + plain HTML/JS, `cargo run`, no API/MCP/skill). `audio-gen/os/audiocraft` and
 `image-gen/os/sensenova-u1` are partial scaffolds. `creative/os/creative-workflows` is ComfyUI itself (submodule) plus
 workflow JSON, started with its `run.sh`. Target hardware is Apple Silicon (MLX/Metal).
 

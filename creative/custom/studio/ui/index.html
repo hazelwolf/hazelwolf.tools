@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>HazelWolf Studio</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="app">
+  <!-- Left: library navigation -->
+  <aside class="sidebar">
+    <div class="brand"><img class="logo" src="logo.png" alt=""><span>HazelWolf <span class="brand-sub">Studio</span></span></div>
+
+    <div class="menu-scroll">
+      <div class="group" data-group="creative">
+        <button class="group-head" data-toggle="creative"><span class="chev">▾</span><span id="section-name">Creative</span></button>
+        <div class="group-body" id="menu-workflows"></div>
+      </div>
+
+      <div class="group" data-group="library">
+        <button class="group-head" data-toggle="library"><span class="chev">▾</span>Library</button>
+        <div class="group-body">
+          <button class="nav-item" data-view="all"><span class="ico">▦</span>All generations<span class="count" id="count-all"></span></button>
+          <button class="nav-item" data-view="favorites"><span class="ico">★</span>Favorites<span class="count" id="count-fav"></span></button>
+        </div>
+      </div>
+
+      <div class="group" data-group="projects">
+        <div class="group-head-row">
+          <button class="group-head" data-toggle="projects"><span class="chev">▾</span>Projects</button>
+          <button class="icon-btn" id="new-project" title="New project">＋</button>
+        </div>
+        <div class="group-body">
+          <form class="new-project hidden" id="new-project-form">
+            <input id="new-project-name" placeholder="Project name" maxlength="80" autocomplete="off">
+          </form>
+          <div class="projects" id="projects"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="status" id="status">
+      <span class="dot"></span><span class="status-text">Connecting to ComfyUI…</span>
+    </div>
+  </aside>
+
+  <!-- Center: gallery + prompt bar -->
+  <main class="main">
+    <header class="toolbar">
+      <div class="view-title">
+        <h1 id="view-title">All generations</h1>
+        <span class="muted" id="view-sub"></span>
+      </div>
+      <div class="toolbar-right">
+        <input class="search" id="search" type="search" placeholder="Search prompts">
+        <button class="ghost" id="open-folder" title="Open this folder in the file manager">Open folder</button>
+      </div>
+    </header>
+
+    <div class="selection-bar hidden" id="selection-bar">
+      <span id="sel-count">0 selected</span>
+      <select id="sel-move"><option value="">Move to…</option></select>
+      <button class="ghost" id="sel-fav">★ Favorite</button>
+      <button class="ghost danger" id="sel-delete">Delete</button>
+      <button class="ghost" id="sel-clear">Clear <kbd>Esc</kbd></button>
+    </div>
+
+    <section class="gallery-wrap" id="gallery-wrap">
+      <div class="gallery" id="gallery"></div>
+      <div class="empty hidden" id="empty">
+        <div class="empty-art"></div>
+        <h2>Nothing here yet</h2>
+        <p>Write a prompt below and press Generate. New images land in the project chosen on the right.</p>
+      </div>
+    </section>
+
+    <form class="composer" id="composer">
+      <textarea id="prompt" rows="1" placeholder="Describe the image you want…"></textarea>
+      <div class="composer-row">
+        <span class="chip-info" id="composer-info"></span>
+        <button type="submit" class="generate" id="generate">
+          <span>Generate</span><span class="gen-count" id="gen-count">×1</span>
+        </button>
+      </div>
+    </form>
+  </main>
+
+  <!-- Right: model + options -->
+  <aside class="rail">
+    <div class="wf-head" id="wf-head">
+      <div class="wf-icon" id="wf-icon">✦</div>
+      <div>
+        <div class="wf-title" id="wf-title">Text to image</div>
+        <div class="wf-desc" id="wf-desc"></div>
+      </div>
+    </div>
+    <div class="field">
+      <label for="model">Model</label>
+      <select id="model"></select>
+      <div class="model-note" id="model-note"></div>
+    </div>
+    <div class="field">
+      <label for="target-project">Save to</label>
+      <select id="target-project"></select>
+    </div>
+    <div id="options"></div>
+    <details class="advanced" id="advanced-wrap">
+      <summary>Advanced</summary>
+      <div id="advanced"></div>
+    </details>
+  </aside>
+</div>
+
+<!-- Lightbox -->
+<div class="lightbox hidden" id="lightbox">
+  <button class="lb-close icon-btn" id="lb-close" title="Close (Esc)">✕</button>
+  <button class="lb-nav lb-prev" id="lb-prev" title="Previous (←)">‹</button>
+  <div class="lb-stage"><img id="lb-img" alt=""></div>
+  <button class="lb-nav lb-next" id="lb-next" title="Next (→)">›</button>
+  <aside class="lb-info">
+    <div class="lb-prompt" id="lb-prompt"></div>
+    <div class="lb-actions">
+      <button class="primary" id="lb-reuse" title="Load this workflow, its options and prompt">Reuse</button>
+      <button class="ghost" id="lb-copy">Copy prompt</button>
+      <button class="ghost" id="lb-fav">☆ Favorite</button>
+    </div>
+    <div class="field">
+      <label for="lb-move">Project</label>
+      <select id="lb-move"></select>
+    </div>
+    <dl class="lb-meta" id="lb-meta"></dl>
+    <div class="lb-actions bottom">
+      <button class="ghost" id="lb-path" title="Copy the file path">Copy path</button>
+      <button class="ghost danger" id="lb-delete">Delete</button>
+    </div>
+  </aside>
+</div>
+
+<div class="toast hidden" id="toast"><span id="toast-text"></span><button class="link" id="toast-action"></button></div>
+
+<script src="app.js"></script>
+</body>
+</html>
