@@ -147,6 +147,9 @@ async function load(){
   const ids = new Set(B.cards.map(c => c.id));
   lanes = {};
   for(const k of ['now','next','later']) lanes[k] = (B.priorities.lanes[k] || []).filter(i => ids.has(i));
+  // A card marked In progress in KANBAN.md is ongoing work: show it under Now unless it is already in a lane.
+  const placed = new Set([...lanes.now, ...lanes.next, ...lanes.later]);
+  for(const c of B.cards) if(/^in progress$/i.test(c.status.trim()) && !placed.has(c.id)) lanes.now.push(c.id);
   $('src').innerHTML = `Reads <code>${esc(B.kanban)}</code> · saves order to <code>${esc(B.priorities_file)}</code>`;
   const areas = [...new Set(B.cards.map(c => c.id.split('-')[0]))];
   const names = {}; B.cards.forEach(c => names[c.id.split('-')[0]] = c.area);
