@@ -155,6 +155,49 @@ def apply_params(
     return out, seeds
 
 
+def prune_switches(graph: dict) -> dict:
+    """Resolve `ComfySwitchNode`s whose `switch` is a literal and drop the branch that will not run.
+
+    ComfyUI validates every node feeding an output before it executes anything, so the unused branch of a
+    switch still has to name model files that exist. Rewiring consumers to the chosen input and removing
+    nodes that only the dropped branch used lets a workflow run without those files.
+    """
+    out = copy.deepcopy(graph)
+    switches = {
+        node_id: node
+        for node_id, node in out.items()
+        if node.get("class_type") == "ComfySwitchNode" and isinstance(node.get("inputs", {}).get("switch"), bool)
+    }
+    if not switches:
+        return out
+    referenced = {v[0] for node in out.values() for v in node.get("inputs", {}).values() if is_link(v)}
+
+    def resolve(value: object) -> object:
+        seen = set()
+        while is_link(value) and value[0] in switches and value[0] not in seen:
+            seen.add(value[0])
+            inputs = switches[value[0]]["inputs"]
+            value = inputs.get("on_true" if inputs["switch"] else "on_false")
+        return value
+
+    for node_id in switches:
+        del out[node_id]
+    for node in out.values():
+        inputs = node.get("inputs", {})
+        for key, value in inputs.items():
+            if is_link(value) and value[0] in switches:
+                inputs[key] = resolve(value)
+
+    # Nodes that fed something before but feed nothing now were only used by a dropped branch.
+    while True:
+        used = {v[0] for node in out.values() for v in node.get("inputs", {}).values() if is_link(v)}
+        orphans = [n for n in out if n in referenced and n not in used]
+        if not orphans:
+            return out
+        for n in orphans:
+            del out[n]
+
+
 def scaffold_titles(graph: dict) -> dict:
     """Give common nodes an `@name` title so a freshly imported workflow is usable. Existing `@` titles win."""
     out = copy.deepcopy(graph)

@@ -131,7 +131,7 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt
 const md = s => esc(s).replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\[([^\]]+)\]\(([^)]+)\)/g, '$1');
 const $ = id => document.getElementById(id);
 
-let B = null, lanes = {now:[], next:[], later:[]}, filter = {q:'', areas:new Set(), prog:false}, saveTimer;
+let B = null, lanes = {now:[], next:[], later:[]}, auto = new Set(), filter = {q:'', areas:new Set(), prog:false}, saveTimer;
 
 async function load(){
   try {
@@ -148,8 +148,10 @@ async function load(){
   lanes = {};
   for(const k of ['now','next','later']) lanes[k] = (B.priorities.lanes[k] || []).filter(i => ids.has(i));
   // A card marked In progress in KANBAN.md is ongoing work: show it under Now unless it is already in a lane.
+  // These stay out of priorities.json (see save) until you move one yourself.
   const placed = new Set([...lanes.now, ...lanes.next, ...lanes.later]);
-  for(const c of B.cards) if(/^in progress$/i.test(c.status.trim()) && !placed.has(c.id)) lanes.now.push(c.id);
+  auto = new Set(B.cards.filter(c => /^in progress$/i.test(c.status.trim()) && !placed.has(c.id)).map(c => c.id));
+  lanes.now.push(...auto);
   $('src').innerHTML = `Reads <code>${esc(B.kanban)}</code> · saves order to <code>${esc(B.priorities_file)}</code>`;
   const areas = [...new Set(B.cards.map(c => c.id.split('-')[0]))];
   const names = {}; B.cards.forEach(c => names[c.id.split('-')[0]] = c.area);
@@ -205,6 +207,7 @@ function applyFilter(){
   });
 }
 function move(id, to, index){
+  auto.delete(id);
   for(const k of ['now','next','later']) lanes[k] = lanes[k].filter(x => x !== id);
   if(to !== 'backlog'){ const L = lanes[to]; L.splice(index ?? L.length, 0, id); }
   render(); queueSave();
@@ -236,7 +239,8 @@ function wire(){
 function queueSave(){ $('save').textContent='Saving…'; $('save').className='save'; clearTimeout(saveTimer); saveTimer = setTimeout(save, 400); }
 async function save(){
   try {
-    const r = await fetch('/api/priorities', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({lanes})});
+    const saved = {now: lanes.now.filter(id => !auto.has(id)), next: lanes.next, later: lanes.later};
+    const r = await fetch('/api/priorities', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({lanes: saved})});
     if(!r.ok) throw new Error((await r.json()).error || r.status);
     $('save').textContent = 'Saved';
   } catch(e) { $('save').textContent = 'Not saved: ' + e.message; $('save').className = 'save err'; }

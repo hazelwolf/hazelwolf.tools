@@ -60,6 +60,40 @@ def test_raw_target_and_errors():
         wf.apply_params(g, found, {"sampler.steps": "many"})
 
 
+def switch_graph(on: bool):
+    return {
+        "p": {"class_type": "PrimitiveStringMultiline", "inputs": {"value": "a fox"}, "_meta": {"title": "@prompt"}},
+        "clip": {"class_type": "CLIPLoader", "inputs": {"clip_name": "enhancer.safetensors"}},
+        "gen": {"class_type": "TextGenerate", "inputs": {"prompt": ["p", 0], "clip": ["clip", 0]}},
+        "sw": {
+            "class_type": "ComfySwitchNode",
+            "inputs": {"switch": on, "on_false": ["p", 0], "on_true": ["gen", 0]},
+            "_meta": {"title": "@enhance"},
+        },
+        "enc": {"class_type": "TextEncode", "inputs": {"prompt": ["sw", 0]}},
+        "save": {"class_type": "SaveImage", "inputs": {"images": ["enc", 0]}},
+    }
+
+
+def test_prune_switches_drops_the_unused_branch():
+    off = wf.prune_switches(switch_graph(False))
+    assert set(off) == {"p", "enc", "save"}  # enhancer loader and generator gone
+    assert off["enc"]["inputs"]["prompt"] == ["p", 0]
+    on = wf.prune_switches(switch_graph(True))
+    assert set(on) == {"p", "clip", "gen", "enc", "save"}
+    assert on["enc"]["inputs"]["prompt"] == ["gen", 0]
+    g = switch_graph(False)
+    wf.prune_switches(g)
+    assert "sw" in g  # input graph untouched
+
+
+def test_prune_switches_keeps_wired_switches_and_plain_graphs():
+    g = switch_graph(False)
+    g["sw"]["inputs"]["switch"] = ["p", 0]  # driven by another node: unknown until run time
+    assert wf.prune_switches(g) == g
+    assert wf.prune_switches(graph()) == graph()
+
+
 def test_duplicate_param_names_rejected():
     g = graph()
     g["3"]["_meta"]["title"] = "@prompt"
