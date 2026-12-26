@@ -186,5 +186,11 @@ mod tests {
         assert!(t2i.available);
         assert!(t2i.models.iter().all(|m| m.available), "{:?}", t2i.models);
         assert_eq!(t2i.models.iter().filter(|m| m.default).count(), 1);
+        // Planned workflows too: a misnamed file would only show up once someone turns the workflow on.
+        for w in cat.sections.iter().flat_map(|s| &s.workflows) {
+            for m in &w.models {
+                assert!(dir.join(format!("{}.json", m.file)).is_file(), "{}: no workflow file {}", w.id, m.file);
+            }
+        }
     }
 }

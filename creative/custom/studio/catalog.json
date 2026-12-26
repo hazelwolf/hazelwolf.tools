@@ -40,7 +40,7 @@
           "description": "Change an existing image with an instruction.",
           "status": "planned",
           "models": [
-            { "file": "qwen_image_2_1_image_edit", "name": "Qwen-Image 2.1 Edit", "license": "Non-commercial", "restricted": true }
+            { "file": "qwen_image_2_1_edit", "name": "Qwen-Image 2.1 Edit", "license": "Non-commercial", "restricted": true }
           ]
         },
         {
@@ -50,7 +50,7 @@
           "description": "Cut the subject out onto a transparent background.",
           "status": "planned",
           "models": [
-            { "file": "qwen_image_2_1_background_removal", "name": "Qwen-Image 2.1", "license": "Non-commercial", "restricted": true }
+            { "file": "qwen_image_2_1_bgremove", "name": "Qwen-Image 2.1", "license": "Non-commercial", "restricted": true }
           ]
         }
       ]
